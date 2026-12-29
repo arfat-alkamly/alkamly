@@ -4,12 +4,13 @@ class AppConstants {
   AppConstants._();
 
   // App Information
-  static const String appName = 'Hisaab';
-  static const String appTagline = 'Digital Khata Book';
+  static const String appName = 'تموينات الكاملي';
+  static const String appNameEnglish = 'Alkamly';
+  static const String appTagline = 'دفتر الديون والحسابات';
   static const String appVersion = '1.0.0';
 
   // Database
-  static const String databaseName = 'hisaab.db';
+  static const String databaseName = 'alkamly.db';
   static const int databaseVersion = 1;
 
   // Pagination
@@ -24,9 +25,9 @@ class AppConstants {
   static const String reportDateFormat = 'dd-MM-yyyy';
 
   // Currency
-  static const String defaultCurrencySymbol = '₹';
-  static const String defaultCurrencyCode = 'INR';
-  static const int currencyDecimalPlaces = 2;
+  static const String defaultCurrencySymbol = 'ر.ي';
+  static const String defaultCurrencyCode = 'YER';
+  static const int currencyDecimalPlaces = 0;
 
   // Languages
   static const String defaultLanguage = 'en';
@@ -48,7 +49,7 @@ class AppConstants {
 
   // Backup
   static const String backupFileExtension = '.backup';
-  static const String backupFolderName = 'Hisaab_Backups';
+  static const String backupFolderName = 'Alkamly_Backups';
   static const int maxBackupFiles = 10;
   static const int autoBackupIntervalDays = 1;
 
@@ -60,7 +61,7 @@ class AppConstants {
   static const int maxCustomersPerBusiness = 10000;
   static const int maxTransactionsPerCustomer = 100000;
   static const int maxInvoiceItemsPerInvoice = 100;
-  static const int maxBusinessBooks = 10;
+  static const int maxBusinessBooks = 1;
 
   // UI
   static const double defaultPadding = 16.0;
@@ -102,7 +103,7 @@ class AppConstants {
 
   // Email
   static const String emailScheme = 'mailto:';
-  static const String supportEmail = 'support@hisaab.com';
+  static const String supportEmail = '';
 
   // Regex Patterns
   static const String phoneNumberPattern = r'^[0-9]{10,15}$';
@@ -150,9 +151,6 @@ class AppConstants {
   // Payment Modes
   static const List<String> paymentModes = [
     'CASH',
-    'UPI',
-    'CARD',
-    'CHEQUE',
     'BANK_TRANSFER',
     'OTHER',
   ];
