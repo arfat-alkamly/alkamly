@@ -193,7 +193,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 prefixIcon: const Icon(Icons.currency_exchange),
                 prefixText: 'ر.ي ',
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: TextInputType.number,
               validator: ValidationUtils.validateAmountField,
               autofocus: widget.customer != null,
             ),
