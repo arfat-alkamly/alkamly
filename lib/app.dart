@@ -14,7 +14,7 @@ class HisaabApp extends ConsumerWidget {
     // final themeMode = ref.watch(themeProvider);
 
     return MaterialApp(
-      title: AppConstants.appName,
+      title: AppConstants.appNameEnglish,
       debugShowCheckedModeBanner: false,
 
       // Theme
