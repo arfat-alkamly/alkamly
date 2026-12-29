@@ -162,8 +162,9 @@ class DataExporter {
 
     // Filter by date if provided
     final filteredTransactions = transactions.where((txn) {
-      if (startDate != null && txn.transactionDate < startDate) return false;
-      if (endDate != null && txn.transactionDate > endDate) return false;
+      final date = (txn.transactionDate as num).toInt();
+      if (startDate != null && date < startDate) return false;
+      if (endDate != null && date > endDate) return false;
       return true;
     }).toList();
 
@@ -207,8 +208,9 @@ class DataExporter {
 
     // Filter by date if provided
     final filteredInvoices = invoices.where((invoice) {
-      if (startDate != null && invoice.invoiceDate < startDate) return false;
-      if (endDate != null && invoice.invoiceDate > endDate) return false;
+      final date = (invoice.invoiceDate as num).toInt();
+      if (startDate != null && date < startDate) return false;
+      if (endDate != null && date > endDate) return false;
       return true;
     }).toList();
 
@@ -254,8 +256,9 @@ class DataExporter {
 
     // Filter by date if provided
     final filteredExpenses = expenses.where((expense) {
-      if (startDate != null && expense.expenseDate < startDate) return false;
-      if (endDate != null && expense.expenseDate > endDate) return false;
+      final date = (expense.expenseDate as num).toInt();
+      if (startDate != null && date < startDate) return false;
+      if (endDate != null && date > endDate) return false;
       return true;
     }).toList();
 
