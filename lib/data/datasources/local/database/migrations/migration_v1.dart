@@ -29,6 +29,7 @@ class MigrationV1 {
       await _createViews(txn);
 
       // Insert default settings
+      await _insertDefaultBusiness(txn);
       await _insertDefaultSettings(txn);
     });
   }
@@ -45,7 +46,7 @@ class MigrationV1 {
         gstin TEXT,
         pan TEXT,
         logo_path TEXT,
-        currency_symbol TEXT DEFAULT '₹',
+        currency_symbol TEXT DEFAULT 'ر.ي',
         is_default INTEGER DEFAULT 0,
         is_active INTEGER DEFAULT 1,
         created_at INTEGER NOT NULL,
@@ -550,20 +551,33 @@ class MigrationV1 {
     ''');
   }
 
+  static Future<void> _insertDefaultBusiness(Transaction txn) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    await txn.insert('businesses', {
+      'id': 1,
+      'name': 'تموينات الكاملي',
+      'currency_symbol': 'ر.ي',
+      'is_default': 1,
+      'is_active': 1,
+      'created_at': now,
+      'updated_at': now,
+    });
+  }
+
   static Future<void> _insertDefaultSettings(Transaction txn) async {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     final defaultSettings = [
       {'key': 'app_language', 'value': 'en', 'data_type': 'STRING'},
-      {'key': 'currency_symbol', 'value': '₹', 'data_type': 'STRING'},
+      {'key': 'currency_symbol', 'value': 'ر.ي', 'data_type': 'STRING'},
       {'key': 'date_format', 'value': 'dd/MM/yyyy', 'data_type': 'STRING'},
       {'key': 'enable_pin_lock', 'value': '0', 'data_type': 'BOOLEAN'},
       {'key': 'enable_biometric', 'value': '0', 'data_type': 'BOOLEAN'},
-      {'key': 'auto_backup_enabled', 'value': '1', 'data_type': 'BOOLEAN'},
+      {'key': 'auto_backup_enabled', 'value': '0', 'data_type': 'BOOLEAN'},
       {'key': 'backup_frequency', 'value': 'DAILY', 'data_type': 'STRING'},
       {'key': 'theme_mode', 'value': 'SYSTEM', 'data_type': 'STRING'},
       {'key': 'notification_enabled', 'value': '1', 'data_type': 'BOOLEAN'},
-      {'key': 'first_time_setup_completed', 'value': '0', 'data_type': 'BOOLEAN'},
+      {'key': 'first_time_setup_completed', 'value': '1', 'data_type': 'BOOLEAN'},
     ];
 
     for (final setting in defaultSettings) {
