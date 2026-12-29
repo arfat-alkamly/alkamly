@@ -1,6 +1,6 @@
-# Hisaab - Khatabook Clone
+# Alkamly — تموينات الكاملي
 
-> A production-grade digital accounting ledger app for small and medium businesses, built with Flutter, SQLite3, and Material Design 3.
+> تطبيق أندرويد محلي لإدارة ديون العملاء والسداد في تموينات الكاملي، مبني باستخدام Flutter وSQLite. العملة الافتراضية: الريال اليمني (YER).
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?logo=flutter)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.5+-0175C2?logo=dart)](https://dart.dev)
