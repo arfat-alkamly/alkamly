@@ -426,3 +426,28 @@ This project serves as:
 
 ---
 
+
+
+---
+
+## Alkamly — Yemen Store Edition
+
+This repository is being adapted for **تموينات الكاملي (Alkamly)**, with an Android-first, offline-first customer debt ledger.
+
+### Product baseline
+- Primary interface language: Arabic, with right-to-left layout.
+- Currency: Yemeni rial (YER / ر.ي); amounts default to whole rials.
+- Local-first storage: SQLite remains the source of truth and the core ledger works without an internet connection.
+- Backup direction: local backup plus an optional Google Drive backup/restore flow.
+- Core scope: customer accounts, credit/debit entries, balances, transaction history and useful ledger summaries.
+- This is a debt-ledger app, not a full point-of-sale or inventory system.
+
+### Brand foundation
+- Store identity: تموينات الكاملي
+- Visual direction: deep grocery green, warm amber accents, clear high-contrast surfaces.
+- Existing database filename is intentionally retained during the rebrand to avoid silently orphaning data from an earlier installation.
+
+### Engineering note
+The upstream Hisaab codebase contains additional modules designed around Indian GST, INR and Khatabook workflows. Those modules must be reviewed and adapted before being exposed in the Yemen edition. A brand change alone does not make those workflows regionally correct. Do not enable tax, payment, cloud-sync or staff-management features until their local requirements and tests are completed.
+
+Current work is isolated on the `feat/alkamly-yemen-brand` branch; the default branch is not changed by this adaptation.
