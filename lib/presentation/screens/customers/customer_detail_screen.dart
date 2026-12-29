@@ -128,41 +128,39 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Customer'),
+        title: const Text('حذف العميل'),
         content: Text(
           'Are you sure you want to delete ${widget.customer.name}? This will also delete all transactions with this customer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('إلغاء'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text('حذف'),
           ),
         ],
       ),
     );
 
     if (confirmed == true) {
-      final success = await ref.read(customerProvider.notifier).deleteCustomer(
-            widget.customer.id!,
-            widget.customer.businessId,
-          );
+      final result = await ref.read(deleteCustomerUseCaseProvider)(widget.customer.id!);
+      final success = result.isRight();
 
       if (mounted) {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer deleted successfully')),
+            const SnackBar(content: Text('تم حذف العميل')),
           );
           Navigator.pop(context);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to delete customer')),
+            const SnackBar(content: Text('تعذّر حذف العميل')),
           );
         }
       }
@@ -178,7 +176,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: _editCustomer,
-            tooltip: 'Edit Customer',
+            tooltip: 'تعديل العميل',
           ),
           PopupMenuButton(
             itemBuilder: (context) => [
@@ -188,7 +186,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                   children: [
                     Icon(Icons.receipt_long),
                     SizedBox(width: 8),
-                    Text('Create Invoice'),
+                    Text('إنشاء فاتورة'),
                   ],
                 ),
               ),
@@ -198,7 +196,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                   children: [
                     Icon(Icons.assessment),
                     SizedBox(width: 8),
-                    Text('View Ledger'),
+                    Text('كشف الحساب'),
                   ],
                 ),
               ),
@@ -219,7 +217,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                     children: [
                       Icon(Icons.message),
                       SizedBox(width: 8),
-                      Text('Send SMS'),
+                      Text('إرسال رسالة'),
                     ],
                   ),
                 ),
@@ -231,7 +229,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                     children: [
                       Icon(Icons.email),
                       SizedBox(width: 8),
-                      Text('Send Email'),
+                      Text('إرسال بريد'),
                     ],
                   ),
                 ),
