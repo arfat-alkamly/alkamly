@@ -47,7 +47,7 @@ class CustomerListNotifier extends StateNotifier<CustomerListState> {
       },
       (customers) {
         state = state.copyWith(
-          customers: customers,
+          customers: (customers as List).cast<Customer>(),
           isLoading: false,
           error: null,
         );
