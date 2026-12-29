@@ -36,27 +36,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const Text('الإعدادات'),
       ),
       body: ListView(
         children: [
           // Language Section
-          _SectionHeader(title: 'Preferences'),
+          _SectionHeader(title: 'التفضيلات'),
           _SettingsTile(
             icon: Icons.language,
-            title: 'Language',
+            title: 'اللغة',
             subtitle: _getLanguageName(settings.language),
             onTap: () => _showLanguageDialog(context),
           ),
           _SettingsTile(
             icon: Icons.palette,
-            title: 'Theme',
+            title: 'المظهر',
             subtitle: _getThemeName(settings.theme),
             onTap: () => _showThemeDialog(context),
           ),
           _SettingsTile(
             icon: Icons.currency_exchange,
-            title: 'Currency',
+            title: 'العملة',
             subtitle: 'YER - الريال اليمني',
             onTap: () => _showCurrencyDialog(context),
           ),
@@ -64,11 +64,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           // Backup & Data Section
-          _SectionHeader(title: 'Backup & Data'),
+          _SectionHeader(title: 'النسخ الاحتياطي والبيانات'),
           _SettingsTile(
             icon: Icons.backup,
-            title: 'Backup & Restore',
-            subtitle: 'Manage your data backups',
+            title: 'النسخ الاحتياطي والاستعادة',
+            subtitle: 'إدارة النسخ الاحتياطية',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               Navigator.pushNamed(context, Routes.backupRestore);
@@ -76,8 +76,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _SettingsTile(
             icon: Icons.file_download,
-            title: 'Export Data',
-            subtitle: 'Export to CSV or Excel',
+            title: 'تصدير البيانات',
+            subtitle: 'تصدير إلى CSV أو Excel',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               Navigator.pushNamed(context, Routes.exportData);
@@ -85,11 +85,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           SwitchListTile(
             secondary: const Icon(Icons.backup_outlined),
-            title: const Text('Auto Backup'),
+            title: const Text('نسخ احتياطي تلقائي'),
             subtitle: Text(
               settings.autoBackupEnabled
-                  ? 'Every ${settings.autoBackupIntervalDays} days'
-                  : 'Disabled',
+                  ? 'كل ${settings.autoBackupIntervalDays} أيام'
+                  : 'متوقف',
             ),
             value: settings.autoBackupEnabled,
             onChanged: (value) {
@@ -100,7 +100,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (settings.autoBackupEnabled)
             _SettingsTile(
               icon: Icons.schedule,
-              title: 'Backup Interval',
+              title: 'تكرار النسخ',
               subtitle: '${settings.autoBackupIntervalDays} days',
               onTap: () => _showBackupIntervalDialog(context),
             ),
@@ -108,11 +108,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           // Business Section
-          _SectionHeader(title: 'Business'),
+          _SectionHeader(title: 'المحل'),
           _SettingsTile(
             icon: Icons.business,
-            title: 'Business Profile',
-            subtitle: 'Manage business information',
+            title: 'بيانات المحل',
+            subtitle: 'إدارة بيانات المحل',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               Navigator.pushNamed(context, Routes.businessProfile);
@@ -122,11 +122,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(height: 32),
 
           // Help & Support Section
-          _SectionHeader(title: 'Help & Support'),
+          _SectionHeader(title: 'المساعدة والدعم'),
           _SettingsTile(
             icon: Icons.help,
-            title: 'Help Center',
-            subtitle: 'Get help and support',
+            title: 'مركز المساعدة',
+            subtitle: 'المساعدة والدعم',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               // TODO: Implement help center
@@ -134,8 +134,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _SettingsTile(
             icon: Icons.feedback,
-            title: 'Send Feedback',
-            subtitle: 'Share your thoughts',
+            title: 'إرسال ملاحظات',
+            subtitle: 'شارك رأيك',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               // TODO: Use FeedbackService
@@ -143,8 +143,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           _SettingsTile(
             icon: Icons.info,
-            title: 'About',
-            subtitle: 'App version $_appVersion',
+            title: 'حول التطبيق',
+            subtitle: 'إصدار التطبيق $_appVersion',
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               Navigator.pushNamed(context, Routes.about);
@@ -165,7 +165,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'Version $_appVersion',
+              'الإصدار $_appVersion',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
               ),
@@ -183,8 +183,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return 'English';
       case 'ar':
         return 'العربية';
-      case 'ar':
-        return 'العربية';
       default:
         return code;
     }
@@ -193,40 +191,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _getThemeName(String theme) {
     switch (theme) {
       case 'light':
-        return 'Light';
+        return 'فاتح';
       case 'dark':
-        return 'Dark';
+        return 'داكن';
       case 'system':
-        return 'System Default';
+        return 'حسب الجهاز';
       default:
         return theme;
     }
   }
 
   Future<void> _showLanguageDialog(BuildContext context) async {
-    final settingsState = ref.read(settingsProvider);
-    final currentLanguage = settingsState.settings.language;
-
+    final currentLanguage = ref.read(settingsProvider).settings.language;
     final selected = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Language'),
+        title: const Text('اختر اللغة'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            RadioListTile<String>(
+              title: const Text('العربية'),
+              value: 'ar',
+              groupValue: currentLanguage,
+              onChanged: (value) => Navigator.pop(context, value),
+            ),
             RadioListTile<String>(
               title: const Text('English'),
               value: 'en',
               groupValue: currentLanguage,
               onChanged: (value) => Navigator.pop(context, value),
             ),
-            RadioListTile<String>(
-              
           ],
         ),
       ),
     );
-
     if (selected != null && mounted) {
       await ref.read(settingsProvider.notifier).updateLanguage(selected);
     }
@@ -239,24 +238,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selected = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Theme'),
+        title: const Text('اختر المظهر'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<String>(
-              title: const Text('Light'),
+              title: const Text('فاتح'),
               value: 'light',
               groupValue: currentTheme,
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<String>(
-              title: const Text('Dark'),
+              title: const Text('داكن'),
               value: 'dark',
               groupValue: currentTheme,
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<String>(
-              title: const Text('System Default'),
+              title: const Text('حسب الجهاز'),
               value: 'system',
               groupValue: currentTheme,
               onChanged: (value) => Navigator.pop(context, value),
@@ -305,12 +304,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selected = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Backup Interval'),
+        title: const Text('تكرار النسخ'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<int>(
-              title: const Text('Daily'),
+              title: const Text('يومي'),
               value: 1,
               groupValue: currentInterval,
               onChanged: (value) => Navigator.pop(context, value),
@@ -322,7 +321,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<int>(
-              title: const Text('Weekly'),
+              title: const Text('أسبوعي'),
               value: 7,
               groupValue: currentInterval,
               onChanged: (value) => Navigator.pop(context, value),
@@ -334,7 +333,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<int>(
-              title: const Text('Monthly'),
+              title: const Text('شهري'),
               value: 30,
               groupValue: currentInterval,
               onChanged: (value) => Navigator.pop(context, value),
