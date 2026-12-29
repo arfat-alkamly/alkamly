@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_constants.dart';
 import 'presentation/screens/splash/splash_screen.dart';
+import 'presentation/providers/settings_provider.dart';
 
 /// Root application widget
 class HisaabApp extends ConsumerWidget {
@@ -10,11 +12,10 @@ class HisaabApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: Watch theme provider for dynamic theme switching
-    // final themeMode = ref.watch(themeProvider);
+    final appSettings = ref.watch(settingsProvider).settings;
 
     return MaterialApp(
-      title: AppConstants.appNameEnglish,
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
 
       // Theme
@@ -22,10 +23,13 @@ class HisaabApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system, // TODO: Make this dynamic
 
-      // Localization (to be implemented)
-      // localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // supportedLocales: AppLocalizations.supportedLocales,
-      // locale: Locale(appLanguage),
+      locale: Locale(appSettings.language),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
 
       // Initial route
       home: const SplashScreen(),
