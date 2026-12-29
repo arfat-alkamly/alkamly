@@ -2,10 +2,10 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import '../../../domain/entities/settings.dart';
-import '../../datasources/local/database/dao/customer_dao.dart';
-import '../../datasources/local/database/dao/transaction_dao.dart';
-import '../../datasources/local/database/dao/invoice_dao.dart';
-import '../../datasources/local/database/dao/expense_dao.dart';
+import '../../../data/datasources/local/database/dao/customer_dao.dart';
+import '../../../data/datasources/local/database/dao/transaction_dao.dart';
+import '../../../data/datasources/local/database/dao/invoice_dao.dart';
+import '../../../data/datasources/local/database/dao/expense_dao.dart';
 
 /// Utility class for exporting data to CSV and Excel formats
 class DataExporter {
