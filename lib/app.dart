@@ -8,8 +8,8 @@ import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/providers/settings_provider.dart';
 
 /// Root application widget
-class HisaabApp extends ConsumerWidget {
-  const HisaabApp({super.key});
+class AlkamlyApp extends ConsumerWidget {
+  const AlkamlyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
