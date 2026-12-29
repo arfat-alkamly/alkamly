@@ -24,7 +24,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       final prefs = await SharedPreferences.getInstance();
 
       final settings = AppSettings(
-        language: prefs.getString(_keyLanguage) ?? 'en',
+        language: prefs.getString(_keyLanguage) ?? 'ar',
         theme: prefs.getString(_keyTheme) ?? 'system',
         dateFormat: prefs.getString(_keyDateFormat) ?? 'dd/MM/yyyy',
         currencyFormat: prefs.getString(_keyCurrencyFormat) ?? 'YER',
