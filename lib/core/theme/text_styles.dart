@@ -12,137 +12,137 @@ class AppTextStyles {
     letterSpacing: -0.25,
   );
 
-  static TextStyle displayMedium = GoogleFonts.roboto(
+  static TextStyle displayMedium = TextStyle(fontFamily: 'Roboto',
     fontSize: 45,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle displaySmall = GoogleFonts.roboto(
+  static TextStyle displaySmall = TextStyle(fontFamily: 'Roboto',
     fontSize: 36,
     fontWeight: FontWeight.w400,
   );
 
   // Headline styles - High-emphasis text
-  static TextStyle headlineLarge = GoogleFonts.roboto(
+  static TextStyle headlineLarge = TextStyle(fontFamily: 'Roboto',
     fontSize: 32,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle headlineMedium = GoogleFonts.roboto(
+  static TextStyle headlineMedium = TextStyle(fontFamily: 'Roboto',
     fontSize: 28,
     fontWeight: FontWeight.w400,
   );
 
-  static TextStyle headlineSmall = GoogleFonts.roboto(
+  static TextStyle headlineSmall = TextStyle(fontFamily: 'Roboto',
     fontSize: 24,
     fontWeight: FontWeight.w400,
   );
 
   // Title styles - Medium-emphasis text
-  static TextStyle titleLarge = GoogleFonts.roboto(
+  static TextStyle titleLarge = TextStyle(fontFamily: 'Roboto',
     fontSize: 22,
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
   );
 
-  static TextStyle titleMedium = GoogleFonts.roboto(
+  static TextStyle titleMedium = TextStyle(fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.15,
   );
 
-  static TextStyle titleSmall = GoogleFonts.roboto(
+  static TextStyle titleSmall = TextStyle(fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.1,
   );
 
   // Body styles - Regular text
-  static TextStyle bodyLarge = GoogleFonts.roboto(
+  static TextStyle bodyLarge = TextStyle(fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.5,
   );
 
-  static TextStyle bodyMedium = GoogleFonts.roboto(
+  static TextStyle bodyMedium = TextStyle(fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.25,
   );
 
-  static TextStyle bodySmall = GoogleFonts.roboto(
+  static TextStyle bodySmall = TextStyle(fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.4,
   );
 
   // Label styles - Buttons, tabs, labels
-  static TextStyle labelLarge = GoogleFonts.roboto(
+  static TextStyle labelLarge = TextStyle(fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.1,
   );
 
-  static TextStyle labelMedium = GoogleFonts.roboto(
+  static TextStyle labelMedium = TextStyle(fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.5,
   );
 
-  static TextStyle labelSmall = GoogleFonts.roboto(
+  static TextStyle labelSmall = TextStyle(fontFamily: 'Roboto',
     fontSize: 11,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.5,
   );
 
   // Custom styles for specific use cases
-  static TextStyle currency = GoogleFonts.roboto(
+  static TextStyle currency = TextStyle(fontFamily: 'Roboto',
     fontSize: 24,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
     fontFeatures: [const FontFeature.tabularFigures()], // Tabular numbers
   );
 
-  static TextStyle balance = GoogleFonts.roboto(
+  static TextStyle balance = TextStyle(fontFamily: 'Roboto',
     fontSize: 28,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
     fontFeatures: [const FontFeature.tabularFigures()],
   );
 
-  static TextStyle transactionAmount = GoogleFonts.roboto(
+  static TextStyle transactionAmount = TextStyle(fontFamily: 'Roboto',
     fontSize: 18,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
     fontFeatures: [const FontFeature.tabularFigures()],
   );
 
-  static TextStyle customerName = GoogleFonts.roboto(
+  static TextStyle customerName = TextStyle(fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.15,
   );
 
-  static TextStyle customerPhone = GoogleFonts.roboto(
+  static TextStyle customerPhone = TextStyle(fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.25,
     fontFeatures: [const FontFeature.tabularFigures()],
   );
 
-  static TextStyle dateText = GoogleFonts.roboto(
+  static TextStyle dateText = TextStyle(fontFamily: 'Roboto',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.4,
   );
 
-  static TextStyle buttonText = GoogleFonts.roboto(
+  static TextStyle buttonText = TextStyle(fontFamily: 'Roboto',
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 1.25,
   );
 
-  static TextStyle chipText = GoogleFonts.roboto(
+  static TextStyle chipText = TextStyle(fontFamily: 'Roboto',
     fontSize: 13,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.16,
