@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hisaab11/domain/entities/onboarding.dart';
-import 'package:hisaab11/core/constants/animations.dart';
-import 'package:hisaab11/core/constants/onboarding_data.dart';
+import 'package:alkamly_ledger/domain/entities/onboarding.dart';
+import 'package:alkamly_ledger/core/constants/animations.dart';
+import 'package:alkamly_ledger/core/constants/onboarding_data.dart';
 
 void main() {
   group('Phase 7 - Localization & Polish Tests', () {
