@@ -3,7 +3,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../domain/entities/settings.dart';
-import '../../datasources/local/database/app_database.dart';
+import '../../../data/datasources/local/database/app_database.dart';
 
 /// Utility class for database backup and restore operations
 class DatabaseBackup {
