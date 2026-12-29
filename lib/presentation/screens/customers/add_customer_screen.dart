@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/utils/validation_utils.dart';
 import '../../../domain/entities/customer.dart';
 import '../../providers/customer_provider.dart';
+import '../../widgets/common/app_buttons.dart';
 
 class AddCustomerScreen extends ConsumerStatefulWidget {
   final Customer? customer; // For editing
@@ -21,7 +22,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _addressController = TextEditingController();
-  bool _isLoading = false;
+  bool _isSubmitting = false;
 
   bool get _isEditing => widget.customer != null;
 
@@ -46,59 +47,72 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
   }
 
   Future<void> _saveCustomer() async {
+    // Double-submit guard
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() => _isSubmitting = true);
+    final strings = ref.read(appStringsProvider);
 
-    final businessId = ref.read(currentBusinessIdProvider);
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    try {
+      final businessId = ref.read(currentBusinessIdProvider);
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
-    final customer = Customer(
-      id: _isEditing ? widget.customer!.id : null,
-      businessId: businessId,
-      name: _nameController.text.trim(),
-      phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-      email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-      address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
-      createdAt: _isEditing ? widget.customer!.createdAt : now,
-      updatedAt: now,
-    );
+      final customer = Customer(
+        id: _isEditing ? widget.customer!.id : null,
+        businessId: businessId,
+        name: _nameController.text.trim(),
+        phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+        email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
+        address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
+        openingBalance: _isEditing ? widget.customer!.openingBalance : 0.0,
+        openingBalanceType: _isEditing ? widget.customer!.openingBalanceType : 'CREDIT',
+        currentBalance: _isEditing ? widget.customer!.currentBalance : 0.0,
+        createdAt: _isEditing ? widget.customer!.createdAt : now,
+        updatedAt: now,
+      );
 
-    final result = _isEditing
-        ? await ref.read(updateCustomerUseCaseProvider)(customer)
-        : await ref.read(addCustomerUseCaseProvider)(customer);
+      final result = _isEditing
+          ? await ref.read(updateCustomerUseCaseProvider)(customer)
+          : await ref.read(addCustomerUseCaseProvider)(customer);
 
-    result.fold(
-      (failure) {
-        setState(() => _isLoading = false);
-        if (mounted) {
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          setState(() => _isSubmitting = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(failure.message)),
           );
-        }
-      },
-      (_) {
-        if (mounted) {
+        },
+        (saved) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
                 _isEditing
-                    ? AppConstants.updateSuccessMessage
-                    : AppConstants.saveSuccessMessage,
+                    ? strings.t('تم تحديث بيانات العميل بنجاح', 'Customer updated successfully')
+                    : strings.t('تمت إضافة العميل بنجاح', 'Customer added successfully'),
               ),
             ),
           );
-          Navigator.pop(context);
-        }
-      },
-    );
+          Navigator.pop(context, saved);
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'تعديل بيانات العميل' : 'إضافة عميل'),
+        title: Text(_isEditing ? strings.editCustomer : strings.addCustomer),
       ),
       body: Form(
         key: _formKey,
@@ -107,10 +121,11 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'اسم العميل *',
-                hintText: 'اكتب اسم العميل',
-                prefixIcon: Icon(Icons.person),
+              enabled: !_isSubmitting,
+              decoration: InputDecoration(
+                labelText: strings.t('اسم العميل *', 'Customer Name *'),
+                hintText: strings.t('اكتب اسم العميل', 'Enter customer name'),
+                prefixIcon: const Icon(Icons.person_outline_rounded),
               ),
               textCapitalization: TextCapitalization.words,
               validator: ValidationUtils.validateCustomerNameField,
@@ -119,10 +134,11 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(
-                labelText: 'رقم الهاتف',
-                hintText: 'اكتب رقم الهاتف',
-                prefixIcon: Icon(Icons.phone),
+              enabled: !_isSubmitting,
+              decoration: InputDecoration(
+                labelText: strings.t('رقم الهاتف (اختياري)', 'Phone Number (Optional)'),
+                hintText: '7XXXXXXXX',
+                prefixIcon: const Icon(Icons.phone_outlined),
               ),
               keyboardType: TextInputType.phone,
               validator: ValidationUtils.validateOptionalPhoneField,
@@ -130,40 +146,40 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'البريد الإلكتروني',
-                hintText: 'اكتب البريد الإلكتروني',
-                prefixIcon: Icon(Icons.email),
+              enabled: !_isSubmitting,
+              decoration: InputDecoration(
+                labelText: strings.t('البريد الإلكتروني (اختياري)', 'Email (Optional)'),
+                hintText: 'name@example.com',
+                prefixIcon: const Icon(Icons.email_outlined),
               ),
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) return null;
-                return ValidationUtils.isValidEmail(value) ? null : 'البريد الإلكتروني غير صحيح';
+                return ValidationUtils.isValidEmail(value)
+                    ? null
+                    : strings.t('البريد الإلكتروني غير صحيح', 'Invalid email address');
               },
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'العنوان',
-                hintText: 'اكتب العنوان',
-                prefixIcon: Icon(Icons.location_on),
+              enabled: !_isSubmitting,
+              decoration: InputDecoration(
+                labelText: strings.t('العنوان (اختياري)', 'Address (Optional)'),
+                hintText: strings.t('اكتب العنوان', 'Enter address'),
+                prefixIcon: const Icon(Icons.location_on_outlined),
               ),
               maxLines: 2,
             ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _isLoading ? null : _saveCustomer,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.all(16),
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة العميل'),
+            const SizedBox(height: 28),
+            AppPrimaryButton(
+              label: _isEditing
+                  ? strings.t('حفظ التعديلات', 'Save Changes')
+                  : strings.addCustomer,
+              icon: Icons.check_rounded,
+              fullWidth: true,
+              isLoading: _isSubmitting,
+              onPressed: _saveCustomer,
             ),
           ],
         ),

@@ -20,10 +20,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initializeApp() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.delayed(const Duration(milliseconds: 900));
 
     if (mounted) {
-      // Navigate to home screen
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
@@ -38,24 +37,20 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Alkamly brand mark
             Container(
-              width: 120,
-              height: 120,
+              width: 112,
+              height: 112,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: const Icon(
-                Icons.account_balance_wallet,
-                size: 60,
+                Icons.storefront_rounded,
+                size: 56,
                 color: AppColors.primary,
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // App Name
             Text(
               AppConstants.appName,
               style: AppTextStyles.headlineLarge.copyWith(
@@ -63,14 +58,11 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
-            // App Tagline
             Text(
               AppConstants.appTagline,
               style: AppTextStyles.bodyLarge.copyWith(
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
               ),
             ),
 

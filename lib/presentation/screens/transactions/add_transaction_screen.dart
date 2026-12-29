@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/validation_utils.dart';
 import '../../../domain/entities/customer.dart';
 import '../../../domain/entities/transaction.dart';
 import '../../providers/customer_provider.dart';
+import '../../widgets/common/app_buttons.dart';
 
 class AddTransactionScreen extends ConsumerStatefulWidget {
   final Customer? customer;
@@ -28,19 +30,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  String _transactionType = AppConstants.transactionTypeCredit; // Default: You Gave
+  String _transactionType = AppConstants.transactionTypeCredit;
   Customer? _selectedCustomer;
-  String? _paymentMode;
-  bool _isLoading = false;
+  String? _paymentMode = 'CASH';
+  bool _isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
     _selectedCustomer = widget.customer;
-    if (widget.initialType != null) {
+    if (widget.initialType == AppConstants.transactionTypeCredit ||
+        widget.initialType == AppConstants.transactionTypeDebit) {
       _transactionType = widget.initialType!;
     }
-    // Load customers if not pre-selected
     if (widget.customer == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final businessId = ref.read(currentBusinessIdProvider);
@@ -57,90 +59,122 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   }
 
   Future<void> _saveTransaction() async {
+    // Double-submit guard
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedCustomer == null) {
+    final strings = ref.read(appStringsProvider);
+    if (_selectedCustomer?.id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('اختر العميل أولاً')),
+        SnackBar(content: Text(strings.t('اختر العميل أولاً', 'Please select a customer first'))),
       );
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() => _isSubmitting = true);
 
-    final businessId = ref.read(currentBusinessIdProvider);
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    try {
+      final businessId = ref.read(currentBusinessIdProvider);
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final normalizedAmount =
+          _amountController.text.trim().replaceAll(',', '');
+      final parsedAmount = double.parse(normalizedAmount);
 
-    final transaction = Transaction(
-      businessId: businessId,
-      customerId: _selectedCustomer!.id!,
-      transactionType: _transactionType,
-      amount: double.parse(_amountController.text.trim()),
-      description: _descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim(),
-      transactionDate: now,
-      paymentMode: _paymentMode,
-      createdAt: now,
-      updatedAt: now,
-    );
+      final transaction = Transaction(
+        businessId: businessId,
+        customerId: _selectedCustomer!.id!,
+        transactionType: _transactionType,
+        amount: parsedAmount,
+        description: _descriptionController.text.trim().isEmpty
+            ? null
+            : _descriptionController.text.trim(),
+        transactionDate: now,
+        paymentMode: _paymentMode,
+        createdAt: now,
+        updatedAt: now,
+      );
 
-    final addTransaction = ref.read(addTransactionUseCaseProvider);
-    final result = await addTransaction(transaction);
+      final result = await ref.read(addTransactionUseCaseProvider)(transaction);
 
-    result.fold(
-      (failure) {
-        setState(() => _isLoading = false);
-        if (mounted) {
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          setState(() => _isSubmitting = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(failure.message)),
           );
-        }
-      },
-      (_) {
-        if (mounted) {
+        },
+        (saved) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم تسجيل العملية بنجاح')),
+            SnackBar(
+              content: Text(
+                strings.t('تم تسجيل العملية بنجاح', 'Transaction saved successfully'),
+              ),
+            ),
           );
-          Navigator.pop(context);
-        }
-      },
-    );
+          Navigator.pop(context, saved);
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final customerState = ref.watch(customerListProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final debtColor = isDark ? AppColors.errorLight : AppColors.error;
+    final paymentColor = isDark ? AppColors.successLight : AppColors.success;
+    final activeColor =
+        _transactionType == AppConstants.transactionTypeCredit ? debtColor : paymentColor;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تسجيل عملية'),
+        title: Text(
+          _transactionType == AppConstants.transactionTypeCredit
+              ? strings.navAddDebt
+              : strings.navRecordPayment,
+        ),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Transaction Type Toggle
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(6),
                 child: Row(
                   children: [
                     Expanded(
-                      child: _buildTypeButton(
-                        'إضافة دين',
-                        AppConstants.transactionTypeCredit,
-                        AppColors.error,
-                        Icons.arrow_upward,
+                      child: _TypeToggleButton(
+                        label: strings.navAddDebt,
+                        icon: Icons.arrow_upward_rounded,
+                        color: debtColor,
+                        selected: _transactionType == AppConstants.transactionTypeCredit,
+                        onTap: _isSubmitting
+                            ? null
+                            : () => setState(
+                                () => _transactionType = AppConstants.transactionTypeCredit),
                       ),
                     ),
+                    const SizedBox(width: 6),
                     Expanded(
-                      child: _buildTypeButton(
-                        'تسجيل سداد',
-                        AppConstants.transactionTypeDebit,
-                        AppColors.success,
-                        Icons.arrow_downward,
+                      child: _TypeToggleButton(
+                        label: strings.navRecordPayment,
+                        icon: Icons.arrow_downward_rounded,
+                        color: paymentColor,
+                        selected: _transactionType == AppConstants.transactionTypeDebit,
+                        onTap: _isSubmitting
+                            ? null
+                            : () => setState(
+                                () => _transactionType = AppConstants.transactionTypeDebit),
                       ),
                     ),
                   ],
@@ -148,142 +182,153 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
-            // Customer Selection
             if (widget.customer == null)
               DropdownButtonFormField<Customer>(
-                value: _selectedCustomer,
-                decoration: const InputDecoration(
-                  labelText: 'اختر العميل *',
-                  prefixIcon: Icon(Icons.person),
+                initialValue: _selectedCustomer,
+                decoration: InputDecoration(
+                  labelText: strings.selectCustomerLabel,
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
                 ),
-                items: customerState.customers.map((customer) {
-                  return DropdownMenuItem(
-                    value: customer,
-                    child: Text(customer.name),
-                  );
-                }).toList(),
-                onChanged: (customer) {
-                  setState(() => _selectedCustomer = customer);
-                },
-                validator: (value) {
-                  if (value == null) return 'Please select a customer';
-                  return null;
-                },
+                items: customerState.customers
+                    .map(
+                      (customer) => DropdownMenuItem(
+                        value: customer,
+                        child: Text(customer.name, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isSubmitting
+                    ? null
+                    : (customer) => setState(() => _selectedCustomer = customer),
+                validator: (value) => value == null
+                    ? strings.t('الرجاء اختيار العميل', 'Please select a customer')
+                    : null,
               )
             else
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person),
-                title: Text(_selectedCustomer!.name),
-                subtitle: _selectedCustomer!.phone != null
-                    ? Text(_selectedCustomer!.phone!)
-                    : null,
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: activeColor.withValues(alpha: 0.12),
+                    child: Icon(Icons.person_outline_rounded, color: activeColor),
+                  ),
+                  title: Text(_selectedCustomer!.name, style: AppTextStyles.customerName),
+                  subtitle: _selectedCustomer!.phone != null
+                      ? Text(_selectedCustomer!.phone!, style: AppTextStyles.customerPhone)
+                      : null,
+                ),
               ),
 
             const SizedBox(height: 16),
 
-            // Amount Input
             TextFormField(
               controller: _amountController,
+              enabled: !_isSubmitting,
               decoration: InputDecoration(
-                labelText: 'المبلغ *',
-                hintText: 'أدخل المبلغ',
-                prefixIcon: const Icon(Icons.currency_exchange),
-                prefixText: 'ر.ي ',
+                labelText: strings.amountLabel,
+                hintText: '0',
+                prefixIcon: const Icon(Icons.payments_outlined),
+                suffixText: strings.currencyCode,
               ),
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               validator: ValidationUtils.validateAmountField,
               autofocus: widget.customer != null,
             ),
 
             const SizedBox(height: 16),
 
-            // Payment Mode
             DropdownButtonFormField<String>(
-              value: _paymentMode,
-              decoration: const InputDecoration(
-                labelText: 'طريقة الدفع',
-                prefixIcon: Icon(Icons.payment),
+              initialValue: _paymentMode,
+              decoration: InputDecoration(
+                labelText: strings.paymentModeLabel,
+                prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
               ),
-              items: AppConstants.paymentModes.map((mode) {
-                return DropdownMenuItem(
-                  value: mode,
-                  child: Text(mode),
-                );
-              }).toList(),
-              onChanged: (mode) {
-                setState(() => _paymentMode = mode);
-              },
+              items: AppConstants.paymentModes
+                  .map(
+                    (mode) => DropdownMenuItem(
+                      value: mode,
+                      child: Text(strings.paymentModeText(mode)),
+                    ),
+                  )
+                  .toList(),
+              onChanged: _isSubmitting
+                  ? null
+                  : (mode) => setState(() => _paymentMode = mode),
             ),
 
             const SizedBox(height: 16),
 
-            // Description
             TextFormField(
               controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'البيان',
-                hintText: 'أضف ملاحظة (اختياري)',
-                prefixIcon: Icon(Icons.notes),
+              enabled: !_isSubmitting,
+              decoration: InputDecoration(
+                labelText: strings.descriptionLabel,
+                hintText: strings.t('أضف ملاحظة (اختياري)', 'Add a note (optional)'),
+                prefixIcon: const Icon(Icons.notes_rounded),
               ),
               maxLines: 2,
               validator: ValidationUtils.validateDescriptionField,
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
-            // Save Button
-            ElevatedButton(
-              onPressed: _isLoading ? null : _saveTransaction,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.all(16),
-                backgroundColor: _transactionType == AppConstants.transactionTypeCredit
-                    ? AppColors.error
-                    : AppColors.success,
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                    )
-                  : const Text('حفظ العملية'),
+            AppPrimaryButton(
+              label: strings.saveTransaction,
+              icon: Icons.check_rounded,
+              fullWidth: true,
+              isLoading: _isSubmitting,
+              backgroundColor: activeColor,
+              onPressed: _saveTransaction,
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildTypeButton(String label, String type, Color color, IconData icon) {
-    final isSelected = _transactionType == type;
+class _TypeToggleButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback? onTap;
 
-    return GestureDetector(
-      onTap: () => setState(() => _transactionType = type),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? color : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? Colors.white : color,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: AppTextStyles.labelLarge.copyWith(
-                color: isSelected ? Colors.white : color,
+  const _TypeToggleButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? color : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: selected ? Colors.white : color),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: selected ? Colors.white : color,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

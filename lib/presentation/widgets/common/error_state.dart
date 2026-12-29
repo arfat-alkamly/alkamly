@@ -47,7 +47,7 @@ class ErrorState extends StatelessWidget {
               Text(
                 subtitle!,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.6),
+                  color: colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -56,8 +56,12 @@ class ErrorState extends StatelessWidget {
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(
+                  Localizations.localeOf(context).languageCode == 'en'
+                      ? 'Retry'
+                      : 'إعادة المحاولة',
+                ),
               ),
             ],
           ],

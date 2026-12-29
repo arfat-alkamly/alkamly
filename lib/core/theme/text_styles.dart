@@ -1,150 +1,203 @@
 import 'package:flutter/material.dart';
 
-/// Text styles following Material Design 3 typography scale
+/// Text styles using bundled NotoSansArabic font for offline RTL Arabic + English
+/// Note: Arabic text must keep letterSpacing at 0 so cursive glyphs stay joined.
 class AppTextStyles {
-  // Private constructor to prevent instantiation
   AppTextStyles._();
 
-  // Display styles - Large, attention-grabbing text
-  static TextStyle displayLarge = TextStyle(fontFamily: 'Roboto',
-    fontSize: 57,
-    fontWeight: FontWeight.w400,
-    letterSpacing: -0.25,
-  );
+  static const String fontFamily = 'NotoSansArabic';
 
-  static TextStyle displayMedium = TextStyle(fontFamily: 'Roboto',
-    fontSize: 45,
-    fontWeight: FontWeight.w400,
-  );
-
-  static TextStyle displaySmall = TextStyle(fontFamily: 'Roboto',
-    fontSize: 36,
-    fontWeight: FontWeight.w400,
-  );
-
-  // Headline styles - High-emphasis text
-  static TextStyle headlineLarge = TextStyle(fontFamily: 'Roboto',
-    fontSize: 32,
-    fontWeight: FontWeight.w400,
-  );
-
-  static TextStyle headlineMedium = TextStyle(fontFamily: 'Roboto',
-    fontSize: 28,
-    fontWeight: FontWeight.w400,
-  );
-
-  static TextStyle headlineSmall = TextStyle(fontFamily: 'Roboto',
-    fontSize: 24,
-    fontWeight: FontWeight.w400,
-  );
-
-  // Title styles - Medium-emphasis text
-  static TextStyle titleLarge = TextStyle(fontFamily: 'Roboto',
-    fontSize: 22,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0,
-  );
-
-  static TextStyle titleMedium = TextStyle(fontFamily: 'Roboto',
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.15,
-  );
-
-  static TextStyle titleSmall = TextStyle(fontFamily: 'Roboto',
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
-  );
-
-  // Body styles - Regular text
-  static TextStyle bodyLarge = TextStyle(fontFamily: 'Roboto',
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.5,
-  );
-
-  static TextStyle bodyMedium = TextStyle(fontFamily: 'Roboto',
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.25,
-  );
-
-  static TextStyle bodySmall = TextStyle(fontFamily: 'Roboto',
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.4,
-  );
-
-  // Label styles - Buttons, tabs, labels
-  static TextStyle labelLarge = TextStyle(fontFamily: 'Roboto',
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
-  );
-
-  static TextStyle labelMedium = TextStyle(fontFamily: 'Roboto',
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.5,
-  );
-
-  static TextStyle labelSmall = TextStyle(fontFamily: 'Roboto',
-    fontSize: 11,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.5,
-  );
-
-  // Custom styles for specific use cases
-  static TextStyle currency = TextStyle(fontFamily: 'Roboto',
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0,
-    fontFeatures: [const FontFeature.tabularFigures()], // Tabular numbers
-  );
-
-  static TextStyle balance = TextStyle(fontFamily: 'Roboto',
-    fontSize: 28,
+  // Display styles
+  static const TextStyle displayLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 40,
     fontWeight: FontWeight.w700,
+    height: 1.25,
     letterSpacing: 0,
-    fontFeatures: [const FontFeature.tabularFigures()],
   );
 
-  static TextStyle transactionAmount = TextStyle(fontFamily: 'Roboto',
+  static const TextStyle displayMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    height: 1.28,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle displaySmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 26,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+    letterSpacing: 0,
+  );
+
+  // Headline styles
+  static const TextStyle headlineLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.32,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle headlineMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle headlineSmall = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
+    height: 1.35,
     letterSpacing: 0,
-    fontFeatures: [const FontFeature.tabularFigures()],
   );
 
-  static TextStyle customerName = TextStyle(fontFamily: 'Roboto',
+  // Title styles
+  static const TextStyle titleLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle titleMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 16,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.15,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
   );
 
-  static TextStyle customerPhone = TextStyle(fontFamily: 'Roboto',
+  static const TextStyle titleSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  // Body styles
+  static const TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle bodyMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    letterSpacing: 0.25,
-    fontFeatures: [const FontFeature.tabularFigures()],
+    height: 1.45,
+    letterSpacing: 0,
   );
 
-  static TextStyle dateText = TextStyle(fontFamily: 'Roboto',
+  static const TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w400,
-    letterSpacing: 0.4,
+    height: 1.4,
+    letterSpacing: 0,
   );
 
-  static TextStyle buttonText = TextStyle(fontFamily: 'Roboto',
+  // Label styles
+  static const TextStyle labelLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 1.25,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+    letterSpacing: 0,
   );
 
-  static TextStyle chipText = TextStyle(fontFamily: 'Roboto',
+  static const TextStyle labelMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.3,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 1.3,
+    letterSpacing: 0,
+  );
+
+  // Domain-specific numeric styles (tabular digits for aligned YER figures)
+  static const TextStyle currency = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+    letterSpacing: 0,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle balance = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+    letterSpacing: 0,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle transactionAmount = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+    letterSpacing: 0,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle customerName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle customerPhone = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w400,
-    letterSpacing: 0.16,
+    height: 1.35,
+    letterSpacing: 0,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle dateText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.35,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle buttonText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle chipText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    height: 1.25,
+    letterSpacing: 0,
   );
 }

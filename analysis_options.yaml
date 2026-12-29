@@ -160,6 +160,8 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - build/**
+    - android/**
   errors:
     invalid_annotation_target: ignore
   language:

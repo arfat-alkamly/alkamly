@@ -1,72 +1,78 @@
 import 'package:flutter/material.dart';
 
-/// App color constants following Material Design 3 guidelines
+/// App color constants following Material Design 3 guidelines for Alkamly
 class AppColors {
-  // Private constructor to prevent instantiation
   AppColors._();
 
-  // Primary Brand Colors
-  static const Color primary = Color(0xFF14532D); // Deep Blue
-  static const Color primaryLight = Color(0xFF22C55E);
-  static const Color primaryDark = Color(0xFF0F3D2E);
+  // Primary Brand Colors (#0B2E46 primary dark)
+  static const Color primary = Color(0xFF0B2E46);
+  static const Color primaryLight = Color(0xFF174B6E);
+  static const Color primaryDark = Color(0xFF071E2E);
 
-  // Secondary Colors
-  static const Color secondary = Color(0xFFD4A72C); // Teal
-  static const Color secondaryLight = Color(0xFFF0D98A);
-  static const Color secondaryDark = Color(0xFF8A6415);
+  // Accent / Secondary Colors (#0284C7 accent)
+  static const Color accent = Color(0xFF0284C7);
+  static const Color secondary = accent;
+  static const Color secondaryLight = Color(0xFF38BDF8);
+  static const Color secondaryDark = Color(0xFF0369A1);
 
   // Semantic Colors
-  static const Color success = Color(0xFF4CAF50); // Green - for "You Got"
-  static const Color error = Color(0xFFF44336); // Red - for "You Gave"
-  static const Color warning = Color(0xFFFF9800); // Orange
-  static const Color info = Color(0xFF03A9F4); // Light Blue
+  // Green = payments / credit received; Red = debt / due
+  static const Color success = Color(0xFF16A34A);
+  static const Color successLight = Color(0xFF22C55E);
+  static const Color error = Color(0xFFDC2626);
+  static const Color errorLight = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFD97706);
+  static const Color info = Color(0xFF0284C7);
 
-  // Background Colors
-  static const Color backgroundLight = Color(0xFFFAFAFA);
-  static const Color backgroundDark = Color(0xFF121212);
+  // Domain Aliases
+  static const Color payment = success;
+  static const Color debt = error;
+  static const Color credit = error; // You Gave / إضافة دين (Red)
+  static const Color debit = success; // You Got / تسجيل سداد (Green)
+
+  // Background & Surface Colors
+  static const Color backgroundLight = Color(0xFFF7FAFC);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF1E1E1E);
+  static const Color surfaceVariantLight = Color(0xFFEEF3F8);
+
+  static const Color backgroundDark = Color(0xFF0A141D);
+  static const Color surfaceDark = Color(0xFF122130);
+  static const Color surfaceVariantDark = Color(0xFF1A2D40);
 
   // Text Colors
-  static const Color textPrimaryLight = Color(0xFF212121);
-  static const Color textSecondaryLight = Color(0xFF757575);
-  static const Color textDisabledLight = Color(0xFFBDBDBD);
+  static const Color textPrimaryLight = Color(0xFF0F172A);
+  static const Color textSecondaryLight = Color(0xFF475569);
+  static const Color textDisabledLight = Color(0xFF94A3B8);
 
-  static const Color textPrimaryDark = Color(0xFFFFFFFF);
-  static const Color textSecondaryDark = Color(0xFFB0B0B0);
-  static const Color textDisabledDark = Color(0xFF616161);
+  static const Color textPrimaryDark = Color(0xFFF1F5F9);
+  static const Color textSecondaryDark = Color(0xFF94A3B8);
+  static const Color textDisabledDark = Color(0xFF64748B);
 
-  // Divider Colors
-  static const Color dividerLight = Color(0xFFE0E0E0);
-  static const Color dividerDark = Color(0xFF2C2C2C);
-
-  // Transaction Type Colors
-  static const Color credit = error; // You Gave (Red)
-  static const Color debit = success; // You Got (Green)
+  // Divider / Outline Colors
+  static const Color dividerLight = Color(0xFFE2E8F0);
+  static const Color dividerDark = Color(0xFF243B53);
 
   // Card Colors
-  static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color cardDark = Color(0xFF1E1E1E);
+  static const Color cardLight = surfaceLight;
+  static const Color cardDark = surfaceDark;
 
-  // Shadow Colors
-  static const Color shadowLight = Color(0x1F000000);
-  static const Color shadowDark = Color(0x3F000000);
-
-  // Overlay Colors
+  // Shadow & Overlay
+  static const Color shadowLight = Color(0x140B2E46);
+  static const Color shadowDark = Color(0x40000000);
   static const Color overlay = Color(0x33000000);
 
-  // Currency Symbol Color
-  static const Color currency = Color(0xFF1976D2);
+  // Currency Color
+  static const Color currency = accent;
 
   // Chart Colors
   static const List<Color> chartColors = [
-    Color(0xFF1976D2), // Blue
-    Color(0xFF00897B), // Teal
-    Color(0xFFFF9800), // Orange
-    Color(0xFF4CAF50), // Green
-    Color(0xFF9C27B0), // Purple
-    Color(0xFFE91E63), // Pink
-    Color(0xFFFFEB3B), // Yellow
-    Color(0xFF00BCD4), // Cyan
+    Color(0xFF0284C7),
+    Color(0xFF0B2E46),
+    Color(0xFF16A34A),
+    Color(0xFFDC2626),
+    Color(0xFFD97706),
+    Color(0xFF0891B2),
+    Color(0xFF6366F1),
+    Color(0xFF64748B),
   ];
 }

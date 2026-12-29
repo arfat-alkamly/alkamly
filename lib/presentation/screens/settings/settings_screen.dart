@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
+import '../../../core/localization/app_strings.dart';
 import '../../../core/navigation/app_routes.dart';
+import '../../../core/theme/text_styles.dart';
 import '../../providers/settings_provider.dart';
+import '../../widgets/common/app_drawer.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -22,174 +24,140 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _loadAppVersion() async {
-    final packageInfo = await PackageInfo.fromPlatform();
-    if (!mounted) return;
-    setState(() {
-      _appVersion = '${packageInfo.version} (${packageInfo.buildNumber})';
-    });
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      if (!mounted) return;
+      setState(() {
+        _appVersion = '${packageInfo.version} (${packageInfo.buildNumber})';
+      });
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+    final settings = ref.watch(settingsProvider).settings;
     final theme = Theme.of(context);
-    final settingsState = ref.watch(settingsProvider);
-    final settings = settingsState.settings;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('الإعدادات'),
-      ),
+      drawer: const AppDrawer(currentRoute: Routes.settings),
+      appBar: AppBar(title: Text(strings.navSettings)),
       body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          // Language Section
-          _SectionHeader(title: 'التفضيلات'),
-          _SettingsTile(
-            icon: Icons.language,
-            title: 'اللغة',
-            subtitle: _getLanguageName(settings.language),
-            onTap: () => _showLanguageDialog(context),
+          _SectionHeader(title: strings.t('التفضيلات', 'Preferences')),
+          ListTile(
+            leading: const Icon(Icons.language_rounded),
+            title: Text(strings.t('اللغة', 'Language')),
+            subtitle: Text(settings.language == 'en' ? 'English' : 'العربية (RTL)'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _showLanguageDialog(context, strings),
           ),
-          _SettingsTile(
-            icon: Icons.palette,
-            title: 'المظهر',
-            subtitle: _getThemeName(settings.theme),
-            onTap: () => _showThemeDialog(context),
+          ListTile(
+            leading: const Icon(Icons.palette_outlined),
+            title: Text(strings.t('المظهر', 'Appearance')),
+            subtitle: Text(_themeLabel(settings.theme, strings)),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _showThemeDialog(context, strings),
           ),
-          _SettingsTile(
-            icon: Icons.currency_exchange,
-            title: 'العملة',
-            subtitle: 'YER - الريال اليمني',
-            onTap: () => _showCurrencyDialog(context),
+          ListTile(
+            leading: const Icon(Icons.currency_exchange_rounded),
+            title: Text(strings.t('العملة', 'Currency')),
+            subtitle: Text(strings.t('YER - الريال اليمني', 'YER - Yemeni Rial')),
           ),
-
-          const Divider(height: 32),
-
-          // Backup & Data Section
-          _SectionHeader(title: 'النسخ الاحتياطي والبيانات'),
-          _SettingsTile(
-            icon: Icons.backup,
-            title: 'النسخ الاحتياطي والاستعادة',
-            subtitle: 'إدارة النسخ الاحتياطية',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.pushNamed(context, Routes.backupRestore);
-            },
+          const Divider(height: 24),
+          _SectionHeader(title: strings.t('النسخ الاحتياطي والبيانات', 'Backup & Data')),
+          ListTile(
+            leading: const Icon(Icons.backup_outlined),
+            title: Text(strings.navBackup),
+            subtitle: Text(strings.t('إنشاء أو استعادة أو تصدير نسخة محلية', 'Create, restore, or export a local backup')),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.pushNamed(context, Routes.backupRestore),
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.backup_outlined),
-            title: const Text('نسخ احتياطي تلقائي'),
+            secondary: const Icon(Icons.schedule_rounded),
+            title: Text(strings.t('نسخ احتياطي تلقائي محلي', 'Automatic local backup')),
             subtitle: Text(
               settings.autoBackupEnabled
-                  ? 'كل ${settings.autoBackupIntervalDays} أيام'
-                  : 'متوقف',
+                  ? strings.t(
+                      'كل ${settings.autoBackupIntervalDays} أيام عند فتح التطبيق',
+                      'Every ${settings.autoBackupIntervalDays} days on app launch',
+                    )
+                  : strings.t('متوقف', 'Off'),
             ),
             value: settings.autoBackupEnabled,
-            onChanged: (value) {
-              ref.read(settingsProvider.notifier).toggleAutoBackup(value);
-            },
+            onChanged: (value) =>
+                ref.read(settingsProvider.notifier).toggleAutoBackup(value),
           ),
-
           if (settings.autoBackupEnabled)
-            _SettingsTile(
-              icon: Icons.schedule,
-              title: 'تكرار النسخ',
-              subtitle: 'كل ${settings.autoBackupIntervalDays} أيام',
-              onTap: () => _showBackupIntervalDialog(context),
+            ListTile(
+              leading: const Icon(Icons.repeat_rounded),
+              title: Text(strings.t('تكرار النسخ التلقائي', 'Backup interval')),
+              subtitle: Text(strings.t(
+                'كل ${settings.autoBackupIntervalDays} أيام',
+                'Every ${settings.autoBackupIntervalDays} days',
+              )),
+              onTap: () => _showBackupIntervalDialog(context, strings),
             ),
-
-          const Divider(height: 32),
-
-          // Business Section
-          _SectionHeader(title: 'المحل'),
-          _SettingsTile(
-            icon: Icons.business,
-            title: 'بيانات المحل',
-            subtitle: 'إدارة بيانات المحل',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.pushNamed(context, Routes.businessProfile);
-            },
-          ),
-
-          const Divider(height: 32),
-
-          _SectionHeader(title: 'حول التطبيق'),
+          const Divider(height: 24),
+          _SectionHeader(title: strings.t('المعلومات', 'About')),
           ListTile(
             leading: const Icon(Icons.storefront_outlined),
-            title: const Text('تموينات الكاملي · Alkamly'),
-            subtitle: Text('الإصدار $_appVersion · يعمل دون اتصال'),
+            title: Text(strings.navShopInfo),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.pushNamed(context, Routes.businessProfile),
           ),
-
-          const SizedBox(height: 32),
-
-          // Footer
+          ListTile(
+            leading: const Icon(Icons.info_outline_rounded),
+            title: Text(strings.navDeveloperInfo),
+            subtitle: Text(_appVersion.isEmpty ? strings.offlineBadge : '${strings.t('الإصدار', 'Version')} $_appVersion'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.pushNamed(context, Routes.about),
+          ),
+          const SizedBox(height: 24),
           Center(
             child: Text(
-              'تموينات الكاملي · Alkamly',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+              '${strings.appName} • ${strings.offlineBadge}',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Center(
-            child: Text(
-              'الإصدار $_appVersion',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  String _getLanguageName(String code) {
-    switch (code) {
-      case 'en':
-        return 'English';
-      case 'ar':
-        return 'العربية';
-      default:
-        return code;
-    }
-  }
-
-  String _getThemeName(String theme) {
+  String _themeLabel(String theme, AppStrings strings) {
     switch (theme) {
       case 'light':
-        return 'فاتح';
+        return strings.t('فاتح', 'Light');
       case 'dark':
-        return 'داكن';
-      case 'system':
-        return 'حسب الجهاز';
+        return strings.t('داكن', 'Dark');
       default:
-        return theme;
+        return strings.t('حسب الجهاز', 'System default');
     }
   }
 
-  Future<void> _showLanguageDialog(BuildContext context) async {
-    final currentLanguage = ref.read(settingsProvider).settings.language;
+  Future<void> _showLanguageDialog(BuildContext context, AppStrings strings) async {
+    final current = ref.read(settingsProvider).settings.language;
     final selected = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('اختر اللغة'),
+        title: Text(strings.t('اختر اللغة', 'Select Language')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RadioListTile<String>(
-              title: const Text('العربية'),
-              value: 'ar',
-              groupValue: currentLanguage,
-              onChanged: (value) => Navigator.pop(context, value),
+            ListTile(
+              title: const Text('العربية (RTL)'),
+              trailing: current == 'ar' ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(context, 'ar'),
             ),
-            RadioListTile<String>(
-              title: const Text('English'),
-              value: 'en',
-              groupValue: currentLanguage,
-              onChanged: (value) => Navigator.pop(context, value),
+            ListTile(
+              title: const Text('English (LTR)'),
+              trailing: current == 'en' ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(context, 'en'),
             ),
           ],
         ),
@@ -200,118 +168,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _showThemeDialog(BuildContext context) async {
-    final settingsState = ref.read(settingsProvider);
-    final currentTheme = settingsState.settings.theme;
-
+  Future<void> _showThemeDialog(BuildContext context, AppStrings strings) async {
+    final current = ref.read(settingsProvider).settings.theme;
     final selected = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('اختر المظهر'),
+        title: Text(strings.t('اختر المظهر', 'Select Theme')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RadioListTile<String>(
-              title: const Text('فاتح'),
-              value: 'light',
-              groupValue: currentTheme,
-              onChanged: (value) => Navigator.pop(context, value),
+            ListTile(
+              title: Text(strings.t('فاتح', 'Light')),
+              trailing: current == 'light' ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(context, 'light'),
             ),
-            RadioListTile<String>(
-              title: const Text('داكن'),
-              value: 'dark',
-              groupValue: currentTheme,
-              onChanged: (value) => Navigator.pop(context, value),
+            ListTile(
+              title: Text(strings.t('داكن', 'Dark')),
+              trailing: current == 'dark' ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(context, 'dark'),
             ),
-            RadioListTile<String>(
-              title: const Text('حسب الجهاز'),
-              value: 'system',
-              groupValue: currentTheme,
-              onChanged: (value) => Navigator.pop(context, value),
+            ListTile(
+              title: Text(strings.t('حسب الجهاز', 'System default')),
+              trailing: current == 'system' ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(context, 'system'),
             ),
           ],
         ),
       ),
     );
-
     if (selected != null && mounted) {
       await ref.read(settingsProvider.notifier).updateTheme(selected);
     }
   }
 
-  Future<void> _showCurrencyDialog(BuildContext context) async {
-    final settingsState = ref.read(settingsProvider);
-    final currentCurrency = settingsState.settings.currencyFormat;
-
-    final selected = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('عملة الحساب'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              title: const Text('YER (ر.ي) - الريال اليمني'),
-              value: 'YER',
-              groupValue: currentCurrency,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selected != null && mounted) {
-      await ref.read(settingsProvider.notifier).updateCurrency(selected);
-    }
-  }
-
-  Future<void> _showBackupIntervalDialog(BuildContext context) async {
-    final settingsState = ref.read(settingsProvider);
-    final currentInterval = settingsState.settings.autoBackupIntervalDays;
-
+  Future<void> _showBackupIntervalDialog(BuildContext context, AppStrings strings) async {
+    final current = ref.read(settingsProvider).settings.autoBackupIntervalDays;
+    final options = [1, 3, 7, 14, 30];
     final selected = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تكرار النسخ'),
+        title: Text(strings.t('تكرار النسخ التلقائي', 'Backup Interval')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<int>(
-              title: const Text('يومي'),
-              value: 1,
-              groupValue: currentInterval,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<int>(
-              title: const Text('Every 3 days'),
-              value: 3,
-              groupValue: currentInterval,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<int>(
-              title: const Text('أسبوعي'),
-              value: 7,
-              groupValue: currentInterval,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<int>(
-              title: const Text('Every 2 weeks'),
-              value: 14,
-              groupValue: currentInterval,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<int>(
-              title: const Text('شهري'),
-              value: 30,
-              groupValue: currentInterval,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-          ],
+          children: options
+              .map(
+                (days) => ListTile(
+                  title: Text(strings.t('كل $days أيام', 'Every $days days')),
+                  trailing: current == days ? const Icon(Icons.check_rounded) : null,
+                  onTap: () => Navigator.pop(context, days),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
-
     if (selected != null && mounted) {
       await ref.read(settingsProvider.notifier).updateAutoBackupInterval(selected);
     }
@@ -325,44 +235,14 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Text(
-        title.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
+        title,
+        style: AppTextStyles.labelLarge.copyWith(
+          color: Theme.of(context).colorScheme.secondary,
         ),
       ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
-  final VoidCallback onTap;
-
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.trailing,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: trailing,
-      onTap: onTap,
     );
   }
 }

@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/customer.dart';
 import '../../../domain/entities/transaction.dart';
+import '../../widgets/common/app_buttons.dart';
+import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/loading_skeleton.dart';
 import '../transactions/add_transaction_screen.dart';
 import 'add_customer_screen.dart';
 
@@ -21,29 +26,41 @@ class CustomerDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
+  late Customer _customer;
   List<Transaction> _transactions = [];
   bool _isLoading = true;
+  bool _isDeleting = false;
 
   @override
   void initState() {
     super.initState();
-    _loadTransactions();
+    _customer = widget.customer;
+    _refresh();
   }
 
-  Future<void> _loadTransactions() async {
+  Future<void> _refresh() async {
     setState(() => _isLoading = true);
 
-    final getTransactions = ref.read(getTransactionsByCustomerUseCaseProvider);
-    final result = await getTransactions(customerId: widget.customer.id!);
+    final customerId = _customer.id;
+    if (customerId == null) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
-    result.fold(
+    final getCustomer = ref.read(getCustomerByIdUseCaseProvider);
+    final getTransactions = ref.read(getTransactionsByCustomerUseCaseProvider);
+
+    final customerResult = await getCustomer(customerId);
+    final txResult = await getTransactions(customerId: customerId);
+
+    if (!mounted) return;
+    customerResult.fold((_) {}, (fresh) => _customer = fresh);
+    txResult.fold(
       (failure) {
         setState(() => _isLoading = false);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.message)),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(failure.message)),
+        );
       },
       (transactions) {
         setState(() {
@@ -54,265 +71,241 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     );
   }
 
+  Future<void> _launchUri(Uri uri, String fallbackError) async {
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(fallbackError)),
+      );
+    }
+  }
+
   Future<void> _makePhoneCall() async {
-    if (widget.customer.phone == null) return;
-
-    final uri = Uri(scheme: 'tel', path: widget.customer.phone);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذّر إجراء المكالمة')),
-        );
-      }
-    }
-  }
-
-  Future<void> _sendSMS() async {
-    if (widget.customer.phone == null) return;
-
-    final uri = Uri(scheme: 'sms', path: widget.customer.phone);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذّر إرسال الرسالة')),
-        );
-      }
-    }
-  }
-
-  Future<void> _sendEmail() async {
-    if (widget.customer.email == null) return;
-
-    final uri = Uri(scheme: 'mailto', path: widget.customer.email);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذّر إرسال البريد')),
-        );
-      }
-    }
-  }
-
-  void _editCustomer() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AddCustomerScreen(customer: widget.customer),
-      ),
+    final phone = _customer.phone?.trim();
+    if (phone == null || phone.isEmpty) return;
+    final strings = ref.read(appStringsProvider);
+    await _launchUri(
+      Uri(scheme: 'tel', path: phone),
+      strings.t('تعذّر إجراء المكالمة', 'Could not place call'),
     );
   }
 
+  Future<void> _sendSMS() async {
+    final phone = _customer.phone?.trim();
+    if (phone == null || phone.isEmpty) return;
+    final strings = ref.read(appStringsProvider);
+    await _launchUri(
+      Uri(scheme: 'sms', path: phone),
+      strings.t('تعذّر فتح الرسائل', 'Could not open SMS'),
+    );
+  }
+
+  Future<void> _editCustomer() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => AddCustomerScreen(customer: _customer)),
+    );
+    await _refresh();
+  }
+
   Future<void> _deleteCustomer() async {
+    if (_isDeleting || _customer.id == null) return;
+    final strings = ref.read(appStringsProvider);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف العميل'),
+        title: Text(strings.t('حذف العميل', 'Delete Customer')),
         content: Text(
-          'هل تريد حذف العميل ${widget.customer.name}؟ سيتم حذف جميع عملياته المرتبطة أيضاً.',
+          strings.t(
+            'هل تريد حذف العميل "${_customer.name}"؟ سيتم حذف جميع عملياته المرتبطة.',
+            'Delete "${_customer.name}"? All linked transactions will also be removed.',
+          ),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
+            label: strings.cancel,
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-            ),
+          AppDestructiveButton(
+            label: strings.delete,
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حذف'),
           ),
         ],
       ),
     );
 
-    if (confirmed == true) {
-      final result = await ref.read(deleteCustomerUseCaseProvider)(widget.customer.id!);
-      final success = result.fold((_) => false, (_) => true);
+    if (confirmed != true || !mounted) return;
+    setState(() => _isDeleting = true);
+    final result = await ref.read(deleteCustomerUseCaseProvider)(_customer.id!);
+    if (!mounted) return;
+    setState(() => _isDeleting = false);
 
-      if (mounted) {
-        if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم حذف العميل')),
-          );
-          Navigator.pop(context);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تعذّر حذف العميل')),
-          );
-        }
-      }
-    }
+    result.fold(
+      (_) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.t('تعذّر حذف العميل', 'Could not delete customer'))),
+      ),
+      (_) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.t('تم حذف العميل', 'Customer deleted'))),
+        );
+        Navigator.pop(context);
+      },
+    );
+  }
+
+  void _openAddTransaction(String type) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddTransactionScreen(customer: _customer, initialType: type),
+      ),
+    ).then((_) => _refresh());
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final debtColor = isDark ? AppColors.errorLight : AppColors.error;
+    final paymentColor = isDark ? AppColors.successLight : AppColors.success;
+
+    final balanceColor = _customer.hasOutstanding
+        ? debtColor
+        : _customer.hasCredit
+            ? paymentColor
+            : theme.colorScheme.onSurfaceVariant;
+    final statusText = _customer.hasOutstanding
+        ? strings.statusDue
+        : _customer.hasCredit
+            ? strings.statusCredit
+            : strings.statusSettled;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.customer.name),
+        title: Text(_customer.name),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit),
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: strings.editCustomer,
             onPressed: _editCustomer,
-            tooltip: 'تعديل العميل',
           ),
-          PopupMenuButton(
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'call') _makePhoneCall();
+              if (value == 'sms') _sendSMS();
+              if (value == 'delete') _deleteCustomer();
+            },
             itemBuilder: (context) => [
-              if (widget.customer.phone != null) ...[
-                const PopupMenuItem(
+              if (_customer.phone != null && _customer.phone!.isNotEmpty) ...[
+                PopupMenuItem(
                   value: 'call',
                   child: Row(
                     children: [
-                      Icon(Icons.phone),
-                      SizedBox(width: 8),
-                      Text('اتصال'),
+                      const Icon(Icons.phone_outlined),
+                      const SizedBox(width: 8),
+                      Text(strings.call),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'sms',
                   child: Row(
                     children: [
-                      Icon(Icons.message),
-                      SizedBox(width: 8),
-                      Text('إرسال رسالة'),
+                      const Icon(Icons.sms_outlined),
+                      const SizedBox(width: 8),
+                      Text(strings.sms),
                     ],
                   ),
                 ),
               ],
-              if (widget.customer.email != null)
-                const PopupMenuItem(
-                  value: 'email',
-                  child: Row(
-                    children: [
-                      Icon(Icons.email),
-                      SizedBox(width: 8),
-                      Text('إرسال بريد'),
-                    ],
-                  ),
-                ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete, color: Colors.red),
-                    SizedBox(width: 8),
-                    Text('حذف', style: TextStyle(color: Colors.red)),
+                    Icon(Icons.delete_outline_rounded, color: debtColor),
+                    const SizedBox(width: 8),
+                    Text(strings.delete, style: TextStyle(color: debtColor)),
                   ],
                 ),
               ),
             ],
-            onSelected: (value) {
-              switch (value) {
-                case 'call':
-                  _makePhoneCall();
-                  break;
-                case 'sms':
-                  _sendSMS();
-                  break;
-                case 'email':
-                  _sendEmail();
-                  break;
-                case 'delete':
-                  _deleteCustomer();
-                  break;
-              }
-            },
           ),
         ],
       ),
       body: Column(
         children: [
-          // Customer Balance Card
+          // Balance Card
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            color: widget.customer.hasOutstanding
-                ? AppColors.success.withOpacity(0.1)
-                : widget.customer.hasCredit
-                    ? AppColors.error.withOpacity(0.1)
-                    : Colors.grey[100],
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: balanceColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: balanceColor.withValues(alpha: 0.25)),
+            ),
             child: Column(
               children: [
                 Text(
-                  widget.customer.hasOutstanding
-                      ? 'You will get'
-                      : widget.customer.hasCredit
-                          ? 'You will give'
-                          : 'Settled',
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    color: Colors.grey[700],
+                  statusText,
+                  style: AppTextStyles.labelLarge.copyWith(color: balanceColor),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    CurrencyUtils.formatCurrency(_customer.absoluteBalance),
+                    style: AppTextStyles.displaySmall.copyWith(color: balanceColor),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  CurrencyUtils.formatCurrency(widget.customer.absoluteBalance),
-                  style: AppTextStyles.displaySmall.copyWith(
-                    color: widget.customer.hasOutstanding
-                        ? AppColors.success
-                        : widget.customer.hasCredit
-                            ? AppColors.error
-                            : Colors.grey[700],
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (widget.customer.phone != null) ...[
-                  const SizedBox(height: 16),
+                if (_customer.phone != null && _customer.phone!.isNotEmpty) ...[
+                  const SizedBox(height: 8),
                   Text(
-                    widget.customer.phone!,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: Colors.grey[600],
+                    _customer.phone!,
+                    style: AppTextStyles.customerPhone.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
+                  ),
+                ],
+                if (_customer.address != null && _customer.address!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _customer.address!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ],
             ),
           ),
 
-          // Action Buttons
+          // Primary Debt / Payment Actions
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => AddTransactionScreen(
-                            customer: widget.customer,
-                            initialType: 'CREDIT',
-                          ),
-                        ),
-                      ).then((_) => _loadTransactions());
-                    },
-                    icon: const Icon(Icons.arrow_upward, color: AppColors.error),
-                    label: const Text('You Gave'),
+                  child: AppPrimaryButton(
+                    label: strings.navAddDebt,
+                    icon: Icons.arrow_upward_rounded,
+                    backgroundColor: debtColor,
+                    onPressed: () =>
+                        _openAddTransaction(AppConstants.transactionTypeCredit),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => AddTransactionScreen(
-                            customer: widget.customer,
-                            initialType: 'DEBIT',
-                          ),
-                        ),
-                      ).then((_) => _loadTransactions());
-                    },
-                    icon: const Icon(Icons.arrow_downward),
-                    label: const Text('You Got'),
+                  child: AppPrimaryButton(
+                    label: strings.navRecordPayment,
+                    icon: Icons.arrow_downward_rounded,
+                    backgroundColor: paymentColor,
+                    onPressed: () =>
+                        _openAddTransaction(AppConstants.transactionTypeDebit),
                   ),
                 ),
               ],
@@ -322,82 +315,81 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
           // Transactions List
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: 4,
+                    itemBuilder: (_, __) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: LoadingSkeleton(
+                        width: double.infinity,
+                        height: 68,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  )
                 : RefreshIndicator(
-                    onRefresh: _loadTransactions,
+                    onRefresh: _refresh,
                     child: _transactions.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.receipt_long, size: 64, color: Colors.grey[400]),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'No transactions yet',
-                                  style: AppTextStyles.bodyLarge.copyWith(
-                                    color: Colors.grey[600],
-                                  ),
+                        ? ListView(
+                            children: [
+                              const SizedBox(height: 48),
+                              EmptyState(
+                                icon: Icons.receipt_long_outlined,
+                                iconSize: 56,
+                                title: strings.noTransactions,
+                                subtitle: strings.t(
+                                  'اضغط على "إضافة دين" أو "تسجيل سداد" لتسجيل أول عملية',
+                                  'Tap "Add Debt" or "Record Payment" to add the first entry',
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Pull down to refresh',
-                                  style: AppTextStyles.bodySmall.copyWith(
-                                    color: Colors.grey[500],
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           )
                         : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                             itemCount: _transactions.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
                             itemBuilder: (context, index) {
-                              final transaction = _transactions[index];
-                              return ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: transaction.isCredit
-                                      ? AppColors.error.withOpacity(0.1)
-                                      : AppColors.success.withOpacity(0.1),
-                                  child: Icon(
-                                    transaction.isCredit
-                                        ? Icons.arrow_upward
-                                        : Icons.arrow_downward,
-                                    color: transaction.isCredit
-                                        ? AppColors.error
-                                        : AppColors.success,
-                                  ),
-                                ),
-                                title: Text(
-                                  transaction.transactionTypeDisplay,
-                                  style: AppTextStyles.titleSmall,
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppDateUtils.formatTimestamp(
-                                        transaction.transactionDate,
-                                      ),
-                                      style: AppTextStyles.bodySmall,
+                              final tx = _transactions[index];
+                              final color = tx.isCredit ? debtColor : paymentColor;
+                              return Card(
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: color.withValues(alpha: 0.12),
+                                    child: Icon(
+                                      tx.isCredit
+                                          ? Icons.arrow_upward_rounded
+                                          : Icons.arrow_downward_rounded,
+                                      color: color,
                                     ),
-                                    if (transaction.description != null)
+                                  ),
+                                  title: Text(
+                                    tx.isCredit ? strings.debtLabel : strings.paymentLabel,
+                                    style: AppTextStyles.titleSmall,
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
                                       Text(
-                                        transaction.description!,
-                                        style: AppTextStyles.bodySmall,
+                                        AppDateUtils.formatTimestamp(tx.transactionDate),
+                                        style: AppTextStyles.bodySmall.copyWith(
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                        ),
                                       ),
-                                  ],
-                                ),
-                                trailing: Text(
-                                  CurrencyUtils.formatCurrency(transaction.amount),
-                                  style: AppTextStyles.transactionAmount.copyWith(
-                                    color: transaction.isCredit
-                                        ? AppColors.error
-                                        : AppColors.success,
+                                      if (tx.description != null &&
+                                          tx.description!.trim().isNotEmpty)
+                                        Text(
+                                          tx.description!.trim(),
+                                          style: AppTextStyles.bodySmall,
+                                        ),
+                                    ],
+                                  ),
+                                  trailing: Text(
+                                    CurrencyUtils.formatCurrency(tx.amount),
+                                    style: AppTextStyles.transactionAmount.copyWith(
+                                      color: color,
+                                    ),
                                   ),
                                 ),
-                                onTap: () {
-                                  // TODO: Navigate to transaction detail
-                                },
                               );
                             },
                           ),
