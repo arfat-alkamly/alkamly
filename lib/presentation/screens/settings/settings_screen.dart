@@ -185,6 +185,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return 'हिंदी (Hindi)';
       case 'ar':
         return 'العربية';
+      case 'ar':
+        return 'العربية';
       default:
         return code;
     }
