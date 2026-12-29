@@ -568,7 +568,7 @@ class MigrationV1 {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     final defaultSettings = [
-      {'key': 'app_language', 'value': 'en', 'data_type': 'STRING'},
+      {'key': 'app_language', 'value': 'ar', 'data_type': 'STRING'},
       {'key': 'currency_symbol', 'value': 'ر.ي', 'data_type': 'STRING'},
       {'key': 'date_format', 'value': 'dd/MM/yyyy', 'data_type': 'STRING'},
       {'key': 'enable_pin_lock', 'value': '0', 'data_type': 'BOOLEAN'},
