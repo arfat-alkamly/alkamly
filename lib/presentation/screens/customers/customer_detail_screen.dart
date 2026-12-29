@@ -150,7 +150,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
 
     if (confirmed == true) {
       final result = await ref.read(deleteCustomerUseCaseProvider)(widget.customer.id!);
-      final success = result.isRight();
+      final success = result.fold((_) => false, (_) => true);
 
       if (mounted) {
         if (success) {
