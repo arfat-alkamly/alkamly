@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
+import 'data/datasources/local/database/app_database.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize database and other services here in future
-  // await AppDatabase().database; // Pre-initialize database if needed
+  // Create the local SQLite database before the first screen is shown.
+  await AppDatabase().database;
 
   runApp(
     const ProviderScope(
