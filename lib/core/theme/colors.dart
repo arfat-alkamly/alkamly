@@ -6,14 +6,14 @@ class AppColors {
   AppColors._();
 
   // Primary Brand Colors
-  static const Color primary = Color(0xFF1976D2); // Deep Blue
-  static const Color primaryLight = Color(0xFF63A4FF);
-  static const Color primaryDark = Color(0xFF004BA0);
+  static const Color primary = Color(0xFF14532D); // Deep Blue
+  static const Color primaryLight = Color(0xFF22C55E);
+  static const Color primaryDark = Color(0xFF0F3D2E);
 
   // Secondary Colors
-  static const Color secondary = Color(0xFF00897B); // Teal
-  static const Color secondaryLight = Color(0xFF4EBAAA);
-  static const Color secondaryDark = Color(0xFF005B4F);
+  static const Color secondary = Color(0xFFD4A72C); // Teal
+  static const Color secondaryLight = Color(0xFFF0D98A);
+  static const Color secondaryDark = Color(0xFF8A6415);
 
   // Semantic Colors
   static const Color success = Color(0xFF4CAF50); // Green - for "You Got"
