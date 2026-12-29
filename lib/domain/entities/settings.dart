@@ -5,7 +5,7 @@ class AppSettings extends Equatable {
   final String language; // 'en' or 'hi'
   final String theme; // 'light', 'dark', or 'system'
   final String dateFormat; // 'dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy-MM-dd'
-  final String currencyFormat; // 'INR', 'USD', etc.
+  final String currencyFormat; // ISO 4217 currency code, default YER
   final bool autoBackupEnabled;
   final int autoBackupIntervalDays; // 1, 7, 30
   final String? lastBackupPath;
@@ -15,7 +15,7 @@ class AppSettings extends Equatable {
     this.language = 'en',
     this.theme = 'system',
     this.dateFormat = 'dd/MM/yyyy',
-    this.currencyFormat = 'INR',
+    this.currencyFormat = 'YER',
     this.autoBackupEnabled = false,
     this.autoBackupIntervalDays = 7,
     this.lastBackupPath,
