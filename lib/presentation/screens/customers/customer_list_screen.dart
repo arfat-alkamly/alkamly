@@ -32,7 +32,7 @@ class CustomerListScreen extends ConsumerWidget {
                 final businessId = ref.read(currentBusinessIdProvider);
                 ref.read(customerListProvider.notifier).loadCustomers(businessId);
               },
-              child: const Text('Retry'),
+              child: const Text('إعادة المحاولة'),
             ),
           ],
         ),
@@ -47,12 +47,12 @@ class CustomerListScreen extends ConsumerWidget {
             Icon(Icons.people_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              'No customers yet',
+              'لا يوجد عملاء حتى الآن',
               style: AppTextStyles.titleMedium.copyWith(color: Colors.grey[600]),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add your first customer to get started',
+              'أضف أول عميل للبدء',
               style: AppTextStyles.bodyMedium.copyWith(color: Colors.grey[500]),
             ),
             const SizedBox(height: 24),
@@ -69,7 +69,7 @@ class CustomerListScreen extends ConsumerWidget {
                 });
               },
               icon: const Icon(Icons.add),
-              label: const Text('Add Customer'),
+              label: const Text('إضافة عميل'),
             ),
           ],
         ),
@@ -120,10 +120,10 @@ class CustomerListScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 customer.hasOutstanding
-                    ? 'To Receive'
+                    ? 'مستحق لك'
                     : customer.hasCredit
-                        ? 'To Pay'
-                        : 'Settled',
+                        ? 'مستحق عليك'
+                        : 'تمت التصفية',
                 style: AppTextStyles.bodySmall.copyWith(
                   color: Colors.grey[600],
                 ),
