@@ -11,10 +11,11 @@ on:
 
 concurrency:
   group: alkamly-android-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
