@@ -20,13 +20,6 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initializeApp() async {
-    // Initialize database
-    // TODO: Add database initialization here
-    // await AppDatabase().database;
-
-    // TODO: Check if first time user
-    // TODO: Check if PIN is enabled
-
     await Future.delayed(const Duration(seconds: 2));
 
     if (mounted) {
@@ -45,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // App Icon/Logo placeholder
+            // Alkamly brand mark
             Container(
               width: 120,
               height: 120,
