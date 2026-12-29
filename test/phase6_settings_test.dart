@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hisaab11/domain/entities/settings.dart';
+import 'package:alkamly_ledger/domain/entities/settings.dart';
 
 void main() {
   group('Phase 6 - Settings & Backup Tests', () {
