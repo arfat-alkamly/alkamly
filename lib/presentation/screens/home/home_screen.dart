@@ -4,7 +4,6 @@ import '../settings/settings_screen.dart';
 import '../customers/add_customer_screen.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../providers/customer_provider.dart';
