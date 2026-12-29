@@ -23,7 +23,7 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace "com.hisaab.khatabook"
+    namespace "com.alkamly.ledger"
     compileSdk 34
     ndkVersion flutter.ndkVersion
 
@@ -41,7 +41,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.hisaab.khatabook"
+        applicationId "com.alkamly.ledger"
         minSdk 24
         targetSdk 34
         versionCode flutterVersionCode.toInteger()
