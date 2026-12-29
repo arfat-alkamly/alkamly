@@ -4,15 +4,19 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/services/share_service.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/pdf/alkamly_pdf_service.dart';
 import '../../../domain/entities/customer.dart';
 import '../../../domain/entities/transaction.dart';
+import '../../providers/business_provider.dart';
 import '../../widgets/common/app_buttons.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/loading_skeleton.dart';
+import '../statements/account_statement_screen.dart';
 import '../transactions/add_transaction_screen.dart';
 import 'add_customer_screen.dart';
 
@@ -312,6 +316,74 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
             ),
           ),
 
+          // Secondary Practical Actions (Statement PDF / WhatsApp / Share)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppSecondaryButton(
+                    label: strings.t('كشف الحساب PDF', 'Statement PDF'),
+                    icon: Icons.picture_as_pdf_outlined,
+                    onPressed: () {
+                      Navigator.push<void>(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => AccountStatementScreen(initialCustomer: _customer),
+                        ),
+                      ).then((_) => _refresh());
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AppIconButton(
+                  tooltip: strings.whatsapp,
+                  icon: Icons.chat_outlined,
+                  color: paymentColor,
+                  onPressed: (_customer.phone?.trim().isNotEmpty ?? false)
+                      ? () async {
+                          final msg = ShareService.formatBalanceMessage(
+                            business: ref.read(businessProvider).currentBusiness,
+                            customer: _customer,
+                            isArabic: strings.isArabic,
+                          );
+                          final ok = await ShareService.launchWhatsApp(
+                            phone: _customer.phone,
+                            message: msg,
+                          );
+                          if (!ok && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  strings.t(
+                                    'تعذّر فتح واتساب — تأكد من رقم الهاتف وتثبيت التطبيق',
+                                    'Could not open WhatsApp — check phone number',
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
+                ),
+                AppIconButton(
+                  tooltip: strings.share,
+                  icon: Icons.share_outlined,
+                  onPressed: () async {
+                    final msg = ShareService.formatBalanceMessage(
+                      business: ref.read(businessProvider).currentBusiness,
+                      customer: _customer,
+                      isArabic: strings.isArabic,
+                    );
+                    await ShareService.shareText(msg);
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
           // Transactions List
           Expanded(
             child: _isLoading
@@ -383,11 +455,81 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                                         ),
                                     ],
                                   ),
-                                  trailing: Text(
-                                    CurrencyUtils.formatCurrency(tx.amount),
-                                    style: AppTextStyles.transactionAmount.copyWith(
-                                      color: color,
-                                    ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        CurrencyUtils.formatCurrency(tx.amount),
+                                        style: AppTextStyles.transactionAmount.copyWith(
+                                          color: color,
+                                        ),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        onSelected: (action) async {
+                                          final business =
+                                              ref.read(businessProvider).currentBusiness;
+                                          if (action == 'pdf') {
+                                            final file = await AlkamlyPdfService
+                                                .generateTransactionReceipt(
+                                              business: business,
+                                              customer: _customer,
+                                              transaction: tx,
+                                            );
+                                            await ShareService.sharePdf(
+                                              file,
+                                              subject: _customer.name,
+                                            );
+                                          } else if (action == 'share' ||
+                                              action == 'wa') {
+                                            final msg =
+                                                ShareService.formatTransactionMessage(
+                                              business: business,
+                                              customer: _customer,
+                                              transaction: tx,
+                                              isArabic: strings.isArabic,
+                                            );
+                                            if (action == 'wa') {
+                                              final ok = await ShareService.launchWhatsApp(
+                                                phone: _customer.phone,
+                                                message: msg,
+                                              );
+                                              if (!ok && mounted) {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      strings.t(
+                                                        'تعذّر فتح واتساب',
+                                                        'Could not launch WhatsApp',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            } else {
+                                              await ShareService.shareText(msg);
+                                            }
+                                          }
+                                        },
+                                        itemBuilder: (_) => [
+                                          PopupMenuItem(
+                                            value: 'pdf',
+                                            child: Text(
+                                              strings.t('إيصال PDF', 'PDF Receipt'),
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'share',
+                                            child: Text(strings.share),
+                                          ),
+                                          if (_customer.phone?.trim().isNotEmpty ?? false)
+                                            PopupMenuItem(
+                                              value: 'wa',
+                                              child: Text(strings.whatsapp),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );

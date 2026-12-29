@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/navigation/app_routes.dart';
+import '../../../core/services/local_notification_service.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/app_drawer.dart';
@@ -16,11 +17,39 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _appVersion = '';
+  bool _notificationsEnabled = false;
 
   @override
   void initState() {
     super.initState();
     _loadAppVersion();
+    _loadNotificationState();
+  }
+
+  Future<void> _loadNotificationState() async {
+    final enabled = await LocalNotificationService.isOptedIn();
+    if (!mounted) return;
+    setState(() => _notificationsEnabled = enabled);
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    final strings = ref.read(appStringsProvider);
+    final ok = await LocalNotificationService.setOptIn(value);
+    final current = await LocalNotificationService.isOptedIn();
+    if (!mounted) return;
+    setState(() => _notificationsEnabled = current);
+    if (value && !ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.t(
+              'لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات النظام.',
+              'Notification permission was not granted.',
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _loadAppVersion() async {
@@ -64,6 +93,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: const Icon(Icons.currency_exchange_rounded),
             title: Text(strings.t('العملة', 'Currency')),
             subtitle: Text(strings.t('YER - الريال اليمني', 'YER - Yemeni Rial')),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.notifications_outlined),
+            title: Text(strings.t('التنبيهات المحلية (اختياري)', 'Local Alerts (Opt-in)')),
+            subtitle: Text(
+              strings.t(
+                'تنبيهات لك فقط — دون إرسال رسائل تلقائية للعملاء',
+                'Alerts for you only — never auto-messages customers',
+              ),
+            ),
+            value: _notificationsEnabled,
+            onChanged: _toggleNotifications,
           ),
           const Divider(height: 24),
           _SectionHeader(title: strings.t('النسخ الاحتياطي والبيانات', 'Backup & Data')),
