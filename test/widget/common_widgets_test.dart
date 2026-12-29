@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hisaab11/presentation/widgets/common/empty_state.dart';
-import 'package:hisaab11/presentation/widgets/common/error_state.dart';
-import 'package:hisaab11/presentation/widgets/common/loading_skeleton.dart';
+import 'package:alkamly_ledger/presentation/widgets/common/empty_state.dart';
+import 'package:alkamly_ledger/presentation/widgets/common/error_state.dart';
+import 'package:alkamly_ledger/presentation/widgets/common/loading_skeleton.dart';
 
 void main() {
   group('Common Widgets Tests', () {
