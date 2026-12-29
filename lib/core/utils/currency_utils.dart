@@ -37,7 +37,7 @@ class CurrencyUtils {
     );
   }
 
-  /// Format amount in Indian numbering system (lakhs, crores)
+  /// Format compact amounts using international thousands and millions
   static String formatIndianCurrency(
     double amount, {
     String? symbol,
@@ -49,20 +49,14 @@ class CurrencyUtils {
 
     String formattedAmount;
 
-    if (absAmount >= 10000000) {
-      // Crores
-      formattedAmount =
-          '${(absAmount / 10000000).toStringAsFixed(2)} Cr';
-    } else if (absAmount >= 100000) {
-      // Lakhs
-      formattedAmount =
-          '${(absAmount / 100000).toStringAsFixed(2)} L';
+    if (absAmount >= 1000000000) {
+      formattedAmount = '${(absAmount / 1000000000).toStringAsFixed(1)}B';
+    } else if (absAmount >= 1000000) {
+      formattedAmount = '${(absAmount / 1000000).toStringAsFixed(1)}M';
     } else if (absAmount >= 1000) {
-      // Thousands
-      formattedAmount =
-          '${(absAmount / 1000).toStringAsFixed(2)} K';
+      formattedAmount = '${(absAmount / 1000).toStringAsFixed(1)}K';
     } else {
-      formattedAmount = absAmount.toStringAsFixed(2);
+      formattedAmount = absAmount.toStringAsFixed(0);
     }
 
     final prefix = isNegative ? '-' : '';
@@ -71,7 +65,7 @@ class CurrencyUtils {
     return '$prefix$symbolPart$formattedAmount';
   }
 
-  /// Format amount with commas in Indian style
+  /// Format amount with standard thousands separators
   static String formatWithCommas(double amount) {
     final formatter = NumberFormat('#,##0', 'en_US');
     return formatter.format(amount);
@@ -204,10 +198,12 @@ class CurrencyUtils {
 
     String formattedAmount;
 
-    if (absAmount >= 10000000) {
-      formattedAmount = '${(absAmount / 10000000).toStringAsFixed(1)}Cr';
-    } else if (absAmount >= 100000) {
-      formattedAmount = '${(absAmount / 100000).toStringAsFixed(1)}L';
+    if (absAmount >= 1000000000) {
+      formattedAmount = '${(absAmount / 1000000000).toStringAsFixed(1)}B';
+    } else if (absAmount >= 1000000) {
+      formattedAmount = '${(absAmount / 1000000).toStringAsFixed(1)}M';
+    } else if (absAmount >= 1000) {
+      formattedAmount = '${(absAmount / 1000).toStringAsFixed(1)}K';
     } else {
       formattedAmount = formatWithCommas(absAmount);
     }
