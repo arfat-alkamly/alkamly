@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart' hide DatabaseException;
 import '../../../../../core/constants/db_constants.dart';
 import '../../../../../core/errors/exceptions.dart';
 import '../../../../models/transaction_model.dart';
