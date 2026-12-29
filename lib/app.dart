@@ -36,9 +36,6 @@ class HisaabApp extends ConsumerWidget {
       home: const SplashScreen(),
       onGenerateRoute: AppRouter.generateRoute,
 
-      // Route generation (to be implemented with proper navigation)
-      // onGenerateRoute: AppRouter.generateRoute,
-      // initialRoute: RouteConstants.splash,
     );
   }
 }
