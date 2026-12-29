@@ -1,14 +1,13 @@
-/// Application-wide constants
+/// Application-wide constants for Alkamly Ledger.
 class AppConstants {
-  // Private constructor to prevent instantiation
   AppConstants._();
 
-  // App Information
-  static const String appName = 'Hisaab';
-  static const String appTagline = 'Digital Khata Book';
+  // Brand
+  static const String appName = 'تموينات الكاملي';
+  static const String appTagline = 'دفتر حساباتك، أوضح وأسهل';
   static const String appVersion = '1.0.0';
 
-  // Database
+  // Database: keep the existing filename to preserve data from earlier builds.
   static const String databaseName = 'hisaab.db';
   static const int databaseVersion = 1;
 
@@ -16,39 +15,39 @@ class AppConstants {
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
 
-  // Date Formats
+  // Dates
   static const String defaultDateFormat = 'dd/MM/yyyy';
   static const String dateTimeFormat = 'dd/MM/yyyy hh:mm a';
   static const String timeFormat = 'hh:mm a';
   static const String monthYearFormat = 'MMMM yyyy';
   static const String reportDateFormat = 'dd-MM-yyyy';
 
-  // Currency
-  static const String defaultCurrencySymbol = '₹';
-  static const String defaultCurrencyCode = 'INR';
-  static const int currencyDecimalPlaces = 2;
+  // Yemen currency
+  static const String defaultCurrencySymbol = 'ر.ي';
+  static const String defaultCurrencyCode = 'YER';
+  static const int currencyDecimalPlaces = 0;
 
   // Languages
-  static const String defaultLanguage = 'en';
-  static const List<String> supportedLanguages = ['en', 'hi'];
+  static const String defaultLanguage = 'ar';
+  static const List<String> supportedLanguages = ['ar', 'en'];
 
   // Validation
-  static const int minPhoneNumberLength = 10;
+  static const int minPhoneNumberLength = 7;
   static const int maxPhoneNumberLength = 15;
   static const int minCustomerNameLength = 2;
   static const int maxCustomerNameLength = 100;
   static const int maxDescriptionLength = 500;
-  static const double minTransactionAmount = 0.01;
-  static const double maxTransactionAmount = 99999999.99;
+  static const double minTransactionAmount = 1;
+  static const double maxTransactionAmount = 999999999999;
 
   // PIN Security
   static const int pinLength = 4;
   static const int maxPinAttempts = 3;
-  static const int pinLockoutDuration = 300; // 5 minutes in seconds
+  static const int pinLockoutDuration = 300;
 
   // Backup
   static const String backupFileExtension = '.backup';
-  static const String backupFolderName = 'Hisaab_Backups';
+  static const String backupFolderName = 'Alkamly_Backups';
   static const int maxBackupFiles = 10;
   static const int autoBackupIntervalDays = 1;
 
@@ -63,72 +62,60 @@ class AppConstants {
   static const int maxBusinessBooks = 10;
 
   // UI
-  static const double defaultPadding = 16.0;
-  static const double smallPadding = 8.0;
-  static const double largePadding = 24.0;
-  static const double cardElevation = 2.0;
-  static const double dialogElevation = 8.0;
-  static const double borderRadius = 8.0;
-  static const double cardBorderRadius = 12.0;
+  static const double defaultPadding = 16;
+  static const double smallPadding = 8;
+  static const double largePadding = 24;
+  static const double cardElevation = 2;
+  static const double dialogElevation = 8;
+  static const double borderRadius = 8;
+  static const double cardBorderRadius = 12;
 
-  // Animation Durations
-  static const int defaultAnimationDuration = 300; // milliseconds
+  // Animation
+  static const int defaultAnimationDuration = 300;
   static const int fastAnimationDuration = 150;
   static const int slowAnimationDuration = 500;
 
-  // Snackbar
-  static const int snackbarDuration = 3; // seconds
+  // Messages
+  static const int snackbarDuration = 3;
   static const int errorSnackbarDuration = 5;
+  static const String genericErrorMessage = 'حدث خطأ. حاول مرة أخرى.';
+  static const String networkErrorMessage = 'لا يوجد اتصال بالإنترنت.';
+  static const String databaseErrorMessage = 'حدث خطأ في قاعدة البيانات.';
+  static const String validationErrorMessage = 'يرجى مراجعة البيانات المدخلة.';
+  static const String saveSuccessMessage = 'تم الحفظ بنجاح';
+  static const String updateSuccessMessage = 'تم التحديث بنجاح';
+  static const String deleteSuccessMessage = 'تم الحذف بنجاح';
+  static const String backupSuccessMessage = 'تم إنشاء النسخة الاحتياطية';
+  static const String restoreSuccessMessage = 'تم استعادة البيانات';
 
   // PDF
   static const String pdfDateFormat = 'dd-MM-yyyy';
-  static const double pdfPageMargin = 40.0;
+  static const double pdfPageMargin = 40;
   static const String defaultPdfFontFamily = 'Helvetica';
 
   // Invoice
-  static const String invoiceNumberPrefix = 'INV';
-  static const int invoiceNumberLength = 6; // INV000001
-  static const int defaultPaymentTermsDays = 30;
+  static const String invoiceNumberPrefix = 'ALK';
+  static const int invoiceNumberLength = 6;
+  static const int defaultPaymentTermsDays = 0;
 
-  // Stock Alert
-  static const double defaultLowStockThreshold = 10.0;
+  // Stock
+  static const double defaultLowStockThreshold = 10;
 
-  // WhatsApp
+  // Communication
   static const String whatsappBaseUrl = 'https://wa.me/';
   static const String whatsappBusinessUrl = 'https://api.whatsapp.com/send';
-
-  // SMS
   static const String smsScheme = 'sms:';
-
-  // Email
   static const String emailScheme = 'mailto:';
-  static const String supportEmail = 'support@hisaab.com';
+  static const String supportEmail = '';
 
-  // Regex Patterns
-  static const String phoneNumberPattern = r'^[0-9]{10,15}$';
+  // Patterns
+  static const String phoneNumberPattern = r'^[0-9]{7,15}$';
   static const String emailPattern =
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$';
-  static const String gstinPattern =
-      r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$';
+  static const String gstinPattern = r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$';
   static const String panPattern = r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$';
   static const String numberOnlyPattern = r'^[0-9]+$';
   static const String alphaNumericPattern = r'^[a-zA-Z0-9]+$';
-
-  // Error Messages
-  static const String genericErrorMessage =
-      'Something went wrong. Please try again.';
-  static const String networkErrorMessage =
-      'No internet connection. Please check your network.';
-  static const String databaseErrorMessage =
-      'Database error occurred. Please try again.';
-  static const String validationErrorMessage = 'Please check your input.';
-
-  // Success Messages
-  static const String saveSuccessMessage = 'Saved successfully';
-  static const String updateSuccessMessage = 'Updated successfully';
-  static const String deleteSuccessMessage = 'Deleted successfully';
-  static const String backupSuccessMessage = 'Backup created successfully';
-  static const String restoreSuccessMessage = 'Data restored successfully';
 
   // Settings Keys
   static const String settingsKeyLanguage = 'app_language';
@@ -144,71 +131,39 @@ class AppConstants {
   static const String settingsKeyDefaultBusinessId = 'default_business_id';
 
   // Transaction Types
-  static const String transactionTypeCredit = 'CREDIT'; // You Gave
-  static const String transactionTypeDebit = 'DEBIT'; // You Got
+  static const String transactionTypeCredit = 'CREDIT';
+  static const String transactionTypeDebit = 'DEBIT';
 
-  // Payment Modes
   static const List<String> paymentModes = [
-    'CASH',
-    'UPI',
-    'CARD',
-    'CHEQUE',
-    'BANK_TRANSFER',
-    'OTHER',
+    'CASH', 'BANK_TRANSFER', 'OTHER',
   ];
 
-  // Invoice Status
   static const String invoiceStatusPaid = 'PAID';
   static const String invoiceStatusUnpaid = 'UNPAID';
   static const String invoiceStatusPartial = 'PARTIAL';
   static const String invoiceStatusCancelled = 'CANCELLED';
 
-  // Expense Categories
   static const List<String> expenseCategories = [
-    'RENT',
-    'SALARY',
-    'ELECTRICITY',
-    'WATER',
-    'INTERNET',
-    'PHONE',
-    'TRANSPORTATION',
-    'OFFICE_SUPPLIES',
-    'MAINTENANCE',
-    'MARKETING',
-    'INSURANCE',
-    'TAXES',
-    'OTHER',
+    'RENT', 'SALARY', 'ELECTRICITY', 'WATER', 'INTERNET', 'PHONE',
+    'TRANSPORTATION', 'OFFICE_SUPPLIES', 'MAINTENANCE', 'MARKETING',
+    'INSURANCE', 'TAXES', 'OTHER',
   ];
 
-  // Item Units
   static const List<String> itemUnits = [
-    'PCS',
-    'KG',
-    'GM',
-    'LITER',
-    'ML',
-    'METER',
-    'CM',
-    'BOX',
-    'PACKET',
-    'DOZEN',
-    'OTHER',
+    'PCS', 'KG', 'GM', 'LITER', 'ML', 'METER', 'CM', 'BOX', 'PACKET',
+    'DOZEN', 'OTHER',
   ];
 
-  // GST Rates (India)
+  // Retained for compatibility with existing tax models; disabled by default for Yemen.
   static const List<double> gstRates = [0, 5, 12, 18, 28];
 
-  // Reminder Channels
   static const String reminderChannelWhatsapp = 'WHATSAPP';
   static const String reminderChannelSMS = 'SMS';
   static const String reminderChannelBoth = 'BOTH';
-
-  // Reminder Types
   static const String reminderTypePayment = 'PAYMENT';
   static const String reminderTypeFollowup = 'FOLLOWUP';
   static const String reminderTypeCustom = 'CUSTOM';
 
-  // Report Types
   static const String reportTypeLedger = 'LEDGER';
   static const String reportTypeProfitLoss = 'PROFIT_LOSS';
   static const String reportTypeBalanceSheet = 'BALANCE_SHEET';
@@ -218,18 +173,13 @@ class AppConstants {
   static const String reportTypeExpense = 'EXPENSE';
   static const String reportTypeItemWise = 'ITEM_WISE';
 
-  // Theme Modes
   static const String themeModeLight = 'LIGHT';
   static const String themeModeDark = 'DARK';
   static const String themeModeSystem = 'SYSTEM';
-
-  // Backup Frequency
   static const String backupFrequencyDaily = 'DAILY';
   static const String backupFrequencyWeekly = 'WEEKLY';
   static const String backupFrequencyMonthly = 'MONTHLY';
   static const String backupFrequencyManual = 'MANUAL';
-
-  // Recurrence Patterns
   static const String recurrenceDaily = 'DAILY';
   static const String recurrenceWeekly = 'WEEKLY';
   static const String recurrenceMonthly = 'MONTHLY';

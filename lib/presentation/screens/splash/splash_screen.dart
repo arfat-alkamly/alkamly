@@ -4,7 +4,6 @@ import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../home/home_screen.dart';
 
-/// Splash screen shown when app launches
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -20,72 +19,59 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initializeApp() async {
-    // Initialize database
-    // TODO: Add database initialization here
-    // await AppDatabase().database;
-
-    // TODO: Check if first time user
-    // TODO: Check if PIN is enabled
-
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      // Navigate to home screen
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
-    }
+    // Database initialization is intentionally kept in the existing startup flow.
+    await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryDark,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // App Icon/Logo placeholder
             Container(
-              width: 120,
-              height: 120,
+              width: 116,
+              height: 116,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(30),
               ),
               child: const Icon(
-                Icons.account_balance_wallet,
-                size: 60,
+                Icons.storefront_rounded,
+                size: 62,
                 color: AppColors.primary,
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // App Name
             Text(
               AppConstants.appName,
+              textAlign: TextAlign.center,
               style: AppTextStyles.headlineLarge.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
-            // App Tagline
             Text(
               AppConstants.appTagline,
               style: AppTextStyles.bodyLarge.copyWith(
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withOpacity(0.92),
               ),
             ),
-
-            const SizedBox(height: 48),
-
-            // Loading indicator
-            const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            const SizedBox(height: 42),
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
             ),
           ],
         ),
