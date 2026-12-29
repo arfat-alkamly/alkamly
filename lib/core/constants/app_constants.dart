@@ -125,11 +125,11 @@ class AppConstants {
   static const String validationErrorMessage = 'Please check your input.';
 
   // Success Messages
-  static const String saveSuccessMessage = 'Saved successfully';
-  static const String updateSuccessMessage = 'Updated successfully';
-  static const String deleteSuccessMessage = 'Deleted successfully';
-  static const String backupSuccessMessage = 'Backup created successfully';
-  static const String restoreSuccessMessage = 'Data restored successfully';
+  static const String saveSuccessMessage = 'تم الحفظ بنجاح';
+  static const String updateSuccessMessage = 'تم التحديث بنجاح';
+  static const String deleteSuccessMessage = 'تم الحذف بنجاح';
+  static const String backupSuccessMessage = 'تم إنشاء النسخة الاحتياطية بنجاح';
+  static const String restoreSuccessMessage = 'تمت استعادة البيانات بنجاح';
 
   // Settings Keys
   static const String settingsKeyLanguage = 'app_language';
