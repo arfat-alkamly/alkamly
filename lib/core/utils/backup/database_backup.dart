@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import '../../../domain/entities/settings.dart';
-import '../../datasources/local/database/database_helper.dart';
+import '../../datasources/local/database/app_database.dart';
 
 /// Utility class for database backup and restore operations
 class DatabaseBackup {
@@ -11,7 +11,7 @@ class DatabaseBackup {
   /// Create a backup of the database
   static Future<BackupMetadata> createBackup() async {
     // Get the database path
-    final dbPath = await DatabaseHelper.getDatabasePath();
+    final dbPath = await AppDatabase().getDatabasePath();
     final dbFile = File(dbPath);
 
     if (!await dbFile.exists()) {
@@ -23,7 +23,7 @@ class DatabaseBackup {
 
     // Generate backup filename with timestamp
     final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final fileName = 'hisaab_backup_$timestamp.db';
+    final fileName = 'alkamly_backup_$timestamp.db';
     final backupPath = path.join(backupDir.path, fileName);
 
     // Copy database file to backup location
@@ -57,7 +57,7 @@ class DatabaseBackup {
     final dbPath = await DatabaseHelper.getDatabasePath();
 
     // Close the database connection before restoring
-    await DatabaseHelper.close();
+    await AppDatabase().close();
 
     // Delete current database
     final dbFile = File(dbPath);
@@ -69,7 +69,7 @@ class DatabaseBackup {
     await backupFile.copy(dbPath);
 
     // Reinitialize database
-    await DatabaseHelper.database;
+    await AppDatabase().database;
   }
 
   /// Get list of available backups
@@ -91,7 +91,7 @@ class DatabaseBackup {
 
           // Extract timestamp from filename (format: hisaab_backup_TIMESTAMP.db)
           final timestampStr = fileName
-              .replaceAll('hisaab_backup_', '')
+              .replaceAll('alkamly_backup_', '')
               .replaceAll('.db', '');
           final timestamp = int.tryParse(timestampStr) ??
               (await entity.lastModified()).millisecondsSinceEpoch ~/ 1000;
@@ -153,7 +153,7 @@ class DatabaseBackup {
     final db = await DatabaseHelper.database;
 
     // Get counts from various tables
-    final customerCount = await db.rawQuery('SELECT COUNT(*) as count FROM customers WHERE is_deleted = 0');
+    final customerCount = await db.rawQuery('SELECT COUNT(*) as count FROM customers WHERE is_active = 1');
     final transactionCount = await db.rawQuery('SELECT COUNT(*) as count FROM transactions WHERE is_deleted = 0');
     final invoiceCount = await db.rawQuery('SELECT COUNT(*) as count FROM invoices WHERE is_deleted = 0');
 
