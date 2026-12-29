@@ -39,7 +39,7 @@ class AppConstants {
   static const int minCustomerNameLength = 2;
   static const int maxCustomerNameLength = 100;
   static const int maxDescriptionLength = 500;
-  static const double minTransactionAmount = 0.01;
+  static const double minTransactionAmount = 1.0;
   static const double maxTransactionAmount = 99999999.99;
 
   // PIN Security
