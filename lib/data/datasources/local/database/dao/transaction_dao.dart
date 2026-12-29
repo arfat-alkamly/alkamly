@@ -170,7 +170,7 @@ class TransactionDao extends BaseDao<TransactionModel> {
   }
 
   /// Get transactions by date range for a specific customer
-  Future<List<TransactionModel>> getTransactionsByDateRange({
+  Future<List<TransactionModel>> getCustomerTransactionsByDateRange({
     required int customerId,
     required int startDate,
     required int endDate,
