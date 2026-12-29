@@ -185,8 +185,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return 'हिंदी (Hindi)';
       case 'ar':
         return 'العربية';
-      case 'ar':
-        return 'العربية';
       default:
         return code;
     }
@@ -223,11 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<String>(
-              title: const Text('العربية'),
-              value: 'ar',
-              groupValue: currentLanguage,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
+              
           ],
         ),
       ),
