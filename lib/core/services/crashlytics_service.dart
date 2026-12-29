@@ -264,7 +264,7 @@ class CrashlyticsService {
   /// Check if crash collection is enabled
   Future<bool> isCrashCollectionEnabled() async {
     try {
-      return await _crashlytics.isCrashlyticsCollectionEnabled();
+      return await _crashlytics.isCrashlyticsCollectionEnabled;
     } catch (e) {
       _logger.e('Failed to check crash collection status: $e');
       return false;
