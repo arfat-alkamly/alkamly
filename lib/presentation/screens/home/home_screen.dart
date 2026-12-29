@@ -80,11 +80,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
-            label: 'Home',
+            label: 'الرئيسية',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.people),
-            label: 'Customers',
+            label: 'العملاء',
           ),
         ],
       ),
@@ -123,7 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Expanded(
                 child: SummaryCard(
-                  title: 'To Receive',
+                  title: 'ديون مستحقة لك',
                   amount: totalReceivable,
                   color: AppColors.success,
                   icon: Icons.arrow_downward,
@@ -132,7 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: SummaryCard(
-                  title: 'To Pay',
+                  title: 'مبالغ عليك',
                   amount: totalPayable,
                   color: AppColors.error,
                   icon: Icons.arrow_upward,
@@ -151,16 +151,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Quick Stats',
+                    'ملخص الحسابات',
                     style: AppTextStyles.titleMedium,
                   ),
                   const SizedBox(height: 16),
                   _buildStatRow(
-                    'Total Customers',
+                    'إجمالي العملاء',
                     customerState.customers.length.toString(),
                   ),
                   _buildStatRow(
-                    'Total Transactions',
+                    'إجمالي العمليات',
                     transactionState.transactions.length.toString(),
                   ),
                 ],
@@ -172,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           // Recent Transactions
           Text(
-            'Recent Transactions',
+            'آخر العمليات',
             style: AppTextStyles.titleMedium,
           ),
           const SizedBox(height: 12),
