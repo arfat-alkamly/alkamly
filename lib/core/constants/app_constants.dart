@@ -106,7 +106,7 @@ class AppConstants {
   static const String supportEmail = '';
 
   // Regex Patterns
-  static const String phoneNumberPattern = r'^(?:\\+?967)?7\\d{8}
+  static const String phoneNumberPattern = r'^(?:\+?967)?7\d{8}$';
   static const String emailPattern =
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$';
   static const String gstinPattern =
