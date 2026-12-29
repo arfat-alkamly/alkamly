@@ -30,8 +30,8 @@ class AppConstants {
   static const int currencyDecimalPlaces = 0;
 
   // Languages
-  static const String defaultLanguage = 'en';
-  static const List<String> supportedLanguages = ['en', 'hi'];
+  static const String defaultLanguage = 'ar';
+  static const List<String> supportedLanguages = ['ar', 'en'];
 
   // Validation
   static const int minPhoneNumberLength = 10;
