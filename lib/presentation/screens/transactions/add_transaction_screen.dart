@@ -61,7 +61,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
     if (_selectedCustomer == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a customer')),
+        const SnackBar(content: Text('اختر العميل أولاً')),
       );
       return;
     }
@@ -100,7 +100,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Transaction added successfully')),
+            const SnackBar(content: Text('تم تسجيل العملية بنجاح')),
           );
           Navigator.pop(context);
         }
@@ -114,7 +114,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Transaction'),
+        title: const Text('تسجيل عملية'),
       ),
       body: Form(
         key: _formKey,
@@ -129,7 +129,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   children: [
                     Expanded(
                       child: _buildTypeButton(
-                        'You Gave',
+                        'إضافة دين',
                         AppConstants.transactionTypeCredit,
                         AppColors.error,
                         Icons.arrow_upward,
@@ -137,7 +137,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     ),
                     Expanded(
                       child: _buildTypeButton(
-                        'You Got',
+                        'تسجيل سداد',
                         AppConstants.transactionTypeDebit,
                         AppColors.success,
                         Icons.arrow_downward,
@@ -155,7 +155,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               DropdownButtonFormField<Customer>(
                 value: _selectedCustomer,
                 decoration: const InputDecoration(
-                  labelText: 'Select Customer *',
+                  labelText: 'اختر العميل *',
                   prefixIcon: Icon(Icons.person),
                 ),
                 items: customerState.customers.map((customer) {
@@ -188,10 +188,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             TextFormField(
               controller: _amountController,
               decoration: InputDecoration(
-                labelText: 'Amount *',
-                hintText: 'Enter amount',
-                prefixIcon: const Icon(Icons.currency_rupee),
-                prefixText: '₹ ',
+                labelText: 'المبلغ *',
+                hintText: 'أدخل المبلغ',
+                prefixIcon: const Icon(Icons.currency_exchange),
+                prefixText: 'ر.ي ',
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               validator: ValidationUtils.validateAmountField,
@@ -204,7 +204,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             DropdownButtonFormField<String>(
               value: _paymentMode,
               decoration: const InputDecoration(
-                labelText: 'Payment Mode',
+                labelText: 'طريقة الدفع',
                 prefixIcon: Icon(Icons.payment),
               ),
               items: AppConstants.paymentModes.map((mode) {
@@ -224,8 +224,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             TextFormField(
               controller: _descriptionController,
               decoration: const InputDecoration(
-                labelText: 'Description',
-                hintText: 'Enter description (optional)',
+                labelText: 'البيان',
+                hintText: 'أضف ملاحظة (اختياري)',
                 prefixIcon: Icon(Icons.notes),
               ),
               maxLines: 2,
@@ -249,7 +249,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Save Transaction'),
+                  : const Text('حفظ العملية'),
             ),
           ],
         ),
