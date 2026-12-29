@@ -190,9 +190,9 @@ class PdfGenerator {
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          _buildDetailItem('Invoice Date', AppDateUtils.formatDate(invoice.invoiceDate)),
+          _buildDetailItem('Invoice Date', AppDateUtils.formatTimestamp(invoice.invoiceDate)),
           if (invoice.dueDate != null)
-            _buildDetailItem('Due Date', AppDateUtils.formatDate(invoice.dueDate!)),
+            _buildDetailItem('Due Date', AppDateUtils.formatTimestamp(invoice.dueDate!)),
           if (invoice.paymentTerms != null && invoice.paymentTerms!.isNotEmpty)
             _buildDetailItem('Payment Terms', invoice.paymentTerms!),
           _buildDetailItem('Status', invoice.status),
