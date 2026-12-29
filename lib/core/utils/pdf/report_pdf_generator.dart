@@ -62,7 +62,7 @@ class ReportPdfGenerator {
       ),
     );
 
-    final dateStr = AppDateUtils.formatDate(report.date);
+    final dateStr = AppDateUtils.formatTimestamp(report.date);
     return await _saveFile(pdf, 'Daybook_$dateStr');
   }
 
@@ -160,8 +160,8 @@ class ReportPdfGenerator {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Text('Period: ${AppDateUtils.formatDate(startDate)} to ${AppDateUtils.formatDate(endDate)}'),
-        pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
+        pw.Text('Period: ${AppDateUtils.formatTimestamp(startDate)} to ${AppDateUtils.formatTimestamp(endDate)}'),
+        pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now())}'),
       ],
     );
   }
@@ -171,7 +171,7 @@ class ReportPdfGenerator {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Text('Date: ${AppDateUtils.formatDate(date)}'),
+        pw.Text('Date: ${AppDateUtils.formatTimestamp(date)}'),
         pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
       ],
     );
@@ -221,7 +221,7 @@ class ReportPdfGenerator {
           final isCredit = txn.transactionType == 'CREDIT';
           return pw.TableRow(
             children: [
-              _buildCell(AppDateUtils.formatDate(txn.transactionDate)),
+              _buildCell(AppDateUtils.formatTimestamp(txn.transactionDate)),
               _buildCell(isCredit ? 'Credit' : 'Debit'),
               _buildCell(txn.description ?? '-'),
               _buildCell(isCredit ? CurrencyUtils.formatCurrency(txn.amount) : '-', align: pw.TextAlign.right),
