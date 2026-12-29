@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../settings/settings_screen.dart';
+import '../customers/add_customer_screen.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_constants.dart';
@@ -59,12 +60,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: _selectedIndex == 0 ? _buildDashboard() : const CustomerListScreen(),
       floatingActionButton: FloatingActionButton(
+        tooltip: _selectedIndex == 0 ? 'تسجيل دين أو سداد' : 'إضافة عميل',
         onPressed: () {
+          final destination = _selectedIndex == 0
+              ? const AddTransactionScreen()
+              : const AddCustomerScreen();
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const AddTransactionScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => destination),
           ).then((_) => _loadData());
         },
         child: const Icon(Icons.add),
