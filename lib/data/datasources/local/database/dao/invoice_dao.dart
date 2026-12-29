@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart' hide DatabaseException;
 import '../../../../models/invoice_model.dart';
 import 'base_dao.dart';
 
