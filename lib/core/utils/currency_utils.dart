@@ -19,7 +19,7 @@ class CurrencyUtils {
     final formatter = NumberFormat.currency(
       symbol: showSymbol ? currencySymbol : '',
       decimalDigits: decimals,
-      locale: 'en_IN', // Indian locale for number formatting
+      locale: 'en_US', // Stable Western digit grouping for YER
     );
 
     return formatter.format(amount);
@@ -73,7 +73,7 @@ class CurrencyUtils {
 
   /// Format amount with commas in Indian style
   static String formatWithCommas(double amount) {
-    final formatter = NumberFormat('#,##,##0.00', 'en_IN');
+    final formatter = NumberFormat('#,##0', 'en_US');
     return formatter.format(amount);
   }
 
