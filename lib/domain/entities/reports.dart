@@ -125,7 +125,7 @@ class BalanceSheetReport extends Equatable {
   final double totalReceivable;
   final double totalPayable;
   final double cashInHand;
-  final double inventory Value;
+  final double inventoryValue;
   final double totalAssets;
   final double totalLiabilities;
   final double netWorth;
