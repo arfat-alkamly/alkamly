@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
-import '../../../core/utils/currency_utils.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../customers/customer_list_screen.dart';
@@ -10,7 +10,7 @@ import '../transactions/add_transaction_screen.dart';
 import 'widgets/summary_card.dart';
 import 'widgets/recent_transactions_widget.dart';
 
-/// Home screen with dashboard
+/// Main ledger dashboard for تموينات الكاملي.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -24,10 +24,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Load initial data
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadData();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
   }
 
   void _loadData() {
@@ -40,49 +37,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hisaab'),
+        title: const Text('تموينات الكاملي'),
         actions: [
           IconButton(
+            tooltip: 'بحث',
             icon: const Icon(Icons.search),
-            onPressed: () {
-              // TODO: Navigate to search
-            },
+            onPressed: () {},
           ),
           IconButton(
+            tooltip: 'المزيد',
             icon: const Icon(Icons.more_vert),
-            onPressed: () {
-              // TODO: Show menu
-            },
+            onPressed: () {},
           ),
         ],
       ),
       body: _selectedIndex == 0 ? _buildDashboard() : const CustomerListScreen(),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const AddTransactionScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
           ).then((_) => _loadData());
         },
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('تسجيل حركة'),
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        onTap: (index) => setState(() => _selectedIndex = index),
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'الرئيسية',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.people),
-            label: 'Customers',
+            icon: Icon(Icons.people_outline),
+            activeIcon: Icon(Icons.people),
+            label: 'العملاء',
           ),
         ],
       ),
@@ -92,8 +84,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildDashboard() {
     final customerState = ref.watch(customerListProvider);
     final transactionState = ref.watch(transactionListProvider);
-
-    // Calculate summary
     double totalReceivable = 0;
     double totalPayable = 0;
 
@@ -110,71 +100,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
-        _loadData();
-      },
+      onRefresh: () async => _loadData(),
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppConstants.defaultPadding),
         children: [
-          // Summary Cards
+          Text('ملخص الحسابات', style: AppTextStyles.titleLarge),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: SummaryCard(
-                  title: 'To Receive',
+                  title: 'مستحقات عند العملاء',
                   amount: totalReceivable,
                   color: AppColors.success,
-                  icon: Icons.arrow_downward,
+                  icon: Icons.south_west,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: SummaryCard(
-                  title: 'To Pay',
+                  title: 'مبالغ علينا',
                   amount: totalPayable,
                   color: AppColors.error,
-                  icon: Icons.arrow_upward,
+                  icon: Icons.north_east,
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 24),
-
-          // Quick Stats
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Quick Stats',
-                    style: AppTextStyles.titleMedium,
-                  ),
-                  const SizedBox(height: 16),
+                  Text('إحصائيات سريعة', style: AppTextStyles.titleMedium),
+                  const SizedBox(height: 12),
                   _buildStatRow(
-                    'Total Customers',
+                    'عدد العملاء',
                     customerState.customers.length.toString(),
                   ),
                   _buildStatRow(
-                    'Total Transactions',
+                    'عدد الحركات',
                     transactionState.transactions.length.toString(),
                   ),
                 ],
               ),
             ),
           ),
-
           const SizedBox(height: 24),
-
-          // Recent Transactions
-          Text(
-            'Recent Transactions',
-            style: AppTextStyles.titleMedium,
-          ),
+          Text('آخر الحركات', style: AppTextStyles.titleMedium),
           const SizedBox(height: 12),
-
           RecentTransactionsWidget(
             transactions: transactionState.transactions.take(10).toList(),
             customers: customerState.customers,
@@ -193,9 +169,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Text(label, style: AppTextStyles.bodyMedium),
           Text(
             value,
-            style: AppTextStyles.titleMedium.copyWith(
-              color: AppColors.primary,
-            ),
+            style: AppTextStyles.titleMedium.copyWith(color: AppColors.primary),
           ),
         ],
       ),
