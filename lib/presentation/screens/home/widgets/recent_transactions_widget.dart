@@ -32,7 +32,7 @@ class RecentTransactionsWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'No transactions yet',
+                  'لا توجد عمليات بعد',
                   style: AppTextStyles.bodyLarge.copyWith(
                     color: Colors.grey[600],
                   ),
@@ -56,7 +56,7 @@ class RecentTransactionsWidget extends StatelessWidget {
             (c) => c.id == transaction.customerId,
             orElse: () => Customer(
               businessId: 0,
-              name: 'Unknown',
+              name: 'عميل غير معروف',
               createdAt: 0,
               updatedAt: 0,
             ),
