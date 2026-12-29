@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/di/injection.dart';
-import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../domain/entities/customer.dart';
 import '../../../domain/entities/transaction.dart';
-import '../../providers/customer_provider.dart';
 import '../transactions/add_transaction_screen.dart';
+import 'add_customer_screen.dart';
 
 class CustomerDetailScreen extends ConsumerStatefulWidget {
   final Customer customer;
@@ -100,19 +99,12 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     }
   }
 
-  void _viewLedger() {
-    Navigator.pushNamed(
-      context,
-      Routes.ledgerReport,
-      arguments: {'customerId': widget.customer.id},
-    );
-  }
-
   void _editCustomer() {
-    Navigator.pushNamed(
+    Navigator.push(
       context,
-      Routes.editCustomer,
-      arguments: {'customerId': widget.customer.id},
+      MaterialPageRoute(
+        builder: (_) => AddCustomerScreen(customer: widget.customer),
+      ),
     );
   }
 
@@ -172,16 +164,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
           ),
           PopupMenuButton(
             itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'ledger',
-                child: Row(
-                  children: [
-                    Icon(Icons.assessment),
-                    SizedBox(width: 8),
-                    Text('كشف الحساب'),
-                  ],
-                ),
-              ),
               if (widget.customer.phone != null) ...[
                 const PopupMenuItem(
                   value: 'call',
@@ -221,16 +203,13 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                   children: [
                     Icon(Icons.delete, color: Colors.red),
                     SizedBox(width: 8),
-                    Text('Delete', style: TextStyle(color: Colors.red)),
+                    Text('حذف', style: TextStyle(color: Colors.red)),
                   ],
                 ),
               ),
             ],
             onSelected: (value) {
               switch (value) {
-                case 'ledger':
-                  _viewLedger();
-                  break;
                 case 'call':
                   _makePhoneCall();
                   break;
