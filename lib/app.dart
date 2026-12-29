@@ -14,6 +14,11 @@ class HisaabApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appSettings = ref.watch(settingsProvider).settings;
+    final themeMode = appSettings.theme == 'light'
+        ? ThemeMode.light
+        : appSettings.theme == 'dark'
+            ? ThemeMode.dark
+            : ThemeMode.system;
 
     return MaterialApp(
       title: AppConstants.appName,
@@ -22,7 +27,7 @@ class HisaabApp extends ConsumerWidget {
       // Theme
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system, // TODO: Make this dynamic
+      themeMode: themeMode,
 
       locale: Locale(appSettings.language),
       supportedLocales: const [Locale('ar'), Locale('en')],
