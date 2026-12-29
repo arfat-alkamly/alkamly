@@ -75,15 +75,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Navigator.pushNamed(context, Routes.backupRestore);
             },
           ),
-          _SettingsTile(
-            icon: Icons.file_download,
-            title: 'تصدير البيانات',
-            subtitle: 'تصدير إلى CSV أو Excel',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.pushNamed(context, Routes.exportData);
-            },
-          ),
           SwitchListTile(
             secondary: const Icon(Icons.backup_outlined),
             title: const Text('نسخ احتياطي تلقائي'),
@@ -102,7 +93,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _SettingsTile(
               icon: Icons.schedule,
               title: 'تكرار النسخ',
-              subtitle: '${settings.autoBackupIntervalDays} days',
+              subtitle: 'كل ${settings.autoBackupIntervalDays} أيام',
               onTap: () => _showBackupIntervalDialog(context),
             ),
 
@@ -122,34 +113,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const Divider(height: 32),
 
-          // Help & Support Section
-          _SectionHeader(title: 'المساعدة والدعم'),
-          _SettingsTile(
-            icon: Icons.help,
-            title: 'مركز المساعدة',
-            subtitle: 'المساعدة والدعم',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              // TODO: Implement help center
-            },
-          ),
-          _SettingsTile(
-            icon: Icons.feedback,
-            title: 'إرسال ملاحظات',
-            subtitle: 'شارك رأيك',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              // TODO: Use FeedbackService
-            },
-          ),
-          _SettingsTile(
-            icon: Icons.info,
-            title: 'حول التطبيق',
-            subtitle: 'إصدار التطبيق $_appVersion',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.pushNamed(context, Routes.about);
-            },
+          _SectionHeader(title: 'حول التطبيق'),
+          ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: const Text('تموينات الكاملي · Alkamly'),
+            subtitle: Text('الإصدار $_appVersion · يعمل دون اتصال'),
           ),
 
           const SizedBox(height: 32),
