@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../settings/settings_screen.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_constants.dart';
@@ -45,15 +46,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: const Text(AppConstants.appName),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
+            tooltip: 'الإعدادات',
+            icon: const Icon(Icons.settings_outlined),
             onPressed: () {
-              // TODO: Navigate to search
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.more_vert),
-            onPressed: () {
-              // TODO: Show menu
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
             },
           ),
         ],
