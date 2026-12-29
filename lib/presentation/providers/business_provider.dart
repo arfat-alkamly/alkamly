@@ -1,12 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/repositories/settings_repository_impl.dart';
 import '../../domain/entities/business.dart';
-import '../../domain/usecases/business/add_business_usecase.dart';
-import '../../domain/usecases/business/get_business_by_id_usecase.dart';
-import '../../domain/usecases/business/get_all_businesses_usecase.dart';
-import '../../domain/usecases/business/update_business_usecase.dart';
 
-/// Business state
 class BusinessState {
   final List<Business> businesses;
   final Business? currentBusiness;
@@ -26,134 +22,97 @@ class BusinessState {
     bool? isLoading,
     String? error,
     bool clearError = false,
-    bool clearCurrent = false,
   }) {
     return BusinessState(
       businesses: businesses ?? this.businesses,
-      currentBusiness: clearCurrent ? null : (currentBusiness ?? this.currentBusiness),
+      currentBusiness: currentBusiness ?? this.currentBusiness,
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
     );
   }
 }
 
-/// Business provider
 class BusinessNotifier extends StateNotifier<BusinessState> {
-  final AddBusinessUseCase _addBusinessUseCase;
-  final GetBusinessByIdUseCase _getBusinessByIdUseCase;
-  final GetAllBusinessesUseCase _getAllBusinessesUseCase;
-  final UpdateBusinessUseCase _updateBusinessUseCase;
+  BusinessNotifier(this._repository) : super(const BusinessState());
 
-  BusinessNotifier({
-    required AddBusinessUseCase addBusinessUseCase,
-    required GetBusinessByIdUseCase getBusinessByIdUseCase,
-    required GetAllBusinessesUseCase getAllBusinessesUseCase,
-    required UpdateBusinessUseCase updateBusinessUseCase,
-  })  : _addBusinessUseCase = addBusinessUseCase,
-        _getBusinessByIdUseCase = getBusinessByIdUseCase,
-        _getAllBusinessesUseCase = getAllBusinessesUseCase,
-        _updateBusinessUseCase = updateBusinessUseCase,
-        super(const BusinessState());
+  final SettingsRepositoryImpl _repository;
 
-  /// Load all businesses
-  Future<void> loadAllBusinesses() async {
+  Future<void> loadBusinesses() async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getAllBusinessesUseCase(null);
-
+    final result = await _repository.getBusinessProfile(1);
     result.fold(
       (failure) => state = state.copyWith(
         isLoading: false,
         error: failure.message,
       ),
-      (businesses) {
+      (profile) {
+        final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        final business = Business(
+          id: 1,
+          name: (profile['name'] as String?)?.trim().isNotEmpty == true
+              ? profile['name'] as String
+              : 'تموينات الكاملي',
+          address: profile['address'] as String?,
+          phone: profile['phone'] as String?,
+          email: profile['email'] as String?,
+          gstNumber: profile['gst'] as String?,
+          logoPath: profile['logo'] as String?,
+          createdAt: now,
+          updatedAt: now,
+        );
         state = state.copyWith(
+          businesses: [business],
+          currentBusiness: business,
           isLoading: false,
-          businesses: businesses,
-          // Set first business as current if none selected
-          currentBusiness: state.currentBusiness ?? (businesses.isNotEmpty ? businesses.first : null),
         );
       },
     );
   }
 
-  /// Load business by ID
-  Future<void> loadBusinessById(int businessId) async {
-    state = state.copyWith(isLoading: true, clearError: true);
+  Future<void> loadAllBusinesses() => loadBusinesses();
 
-    final result = await _getBusinessByIdUseCase(businessId);
+  Future<void> loadBusinessById(int businessId) => loadBusinesses();
 
-    result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (business) => state = state.copyWith(
-        isLoading: false,
-        currentBusiness: business,
-      ),
-    );
-  }
+  Future<bool> addBusiness(Business business) => updateBusiness(business);
 
-  /// Add new business
-  Future<bool> addBusiness(Business business) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _addBusinessUseCase(business);
-
-    return result.fold(
-      (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
-        return false;
-      },
-      (businessId) {
-        // Reload businesses
-        loadAllBusinesses();
-        return true;
-      },
-    );
-  }
-
-  /// Update business
   Future<bool> updateBusiness(Business business) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _updateBusinessUseCase(business);
-
+    final result = await _repository.updateBusinessProfile(1, {
+      'name': business.name,
+      'address': business.address ?? '',
+      'phone': business.phone ?? '',
+      'email': business.email ?? '',
+      'gst': business.gstNumber ?? '',
+      'logo': business.logoPath ?? '',
+    });
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload business
-        loadBusinessById(business.id!);
+        state = state.copyWith(
+          businesses: [business],
+          currentBusiness: business,
+          isLoading: false,
+        );
         return true;
       },
     );
   }
 
-  /// Set current business
   void setCurrentBusiness(Business business) {
     state = state.copyWith(currentBusiness: business);
   }
 
-  /// Clear error
   void clearError() {
     state = state.copyWith(clearError: true);
   }
 
-  /// Get current business ID
-  int? get currentBusinessId => state.currentBusiness?.id;
+  int? get currentBusinessId => state.currentBusiness?.id ?? 1;
 }
 
-// Provider instance (to be configured with dependency injection)
-final businessProvider = StateNotifierProvider<BusinessNotifier, BusinessState>((ref) {
-  throw UnimplementedError('businessProvider must be overridden with proper dependencies');
+final businessProvider =
+    StateNotifierProvider<BusinessNotifier, BusinessState>((ref) {
+  return BusinessNotifier(SettingsRepositoryImpl());
 });
