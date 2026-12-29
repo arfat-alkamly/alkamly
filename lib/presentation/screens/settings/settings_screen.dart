@@ -55,7 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => _showThemeDialog(context),
           ),
           _SettingsTile(
-            icon: Icons.currency_rupee,
+            icon: Icons.currency_exchange,
             title: 'Currency',
             subtitle: 'YER - الريال اليمني',
             onTap: () => _showCurrencyDialog(context),
