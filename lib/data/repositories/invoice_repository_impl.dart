@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:sqflite/sqflite.dart';
-import '../../core/error/failures.dart';
+import '../../core/errors/failures.dart';
 import '../../domain/entities/invoice.dart';
 import '../../domain/entities/invoice_item.dart';
 import '../../domain/repositories/invoice_repository.dart';
