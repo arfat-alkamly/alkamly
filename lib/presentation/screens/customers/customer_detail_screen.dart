@@ -64,7 +64,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to make phone call')),
+          const SnackBar(content: Text('تعذّر إجراء المكالمة')),
         );
       }
     }
@@ -79,7 +79,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to send SMS')),
+          const SnackBar(content: Text('تعذّر إرسال الرسالة')),
         );
       }
     }
@@ -94,7 +94,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to send email')),
+          const SnackBar(content: Text('تعذّر إرسال البريد')),
         );
       }
     }
@@ -104,14 +104,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     Navigator.pushNamed(
       context,
       Routes.ledgerReport,
-      arguments: {'customerId': widget.customer.id},
-    );
-  }
-
-  void _createInvoice() {
-    Navigator.pushNamed(
-      context,
-      Routes.createInvoice,
       arguments: {'customerId': widget.customer.id},
     );
   }
@@ -130,7 +122,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
       builder: (context) => AlertDialog(
         title: const Text('حذف العميل'),
         content: Text(
-          'Are you sure you want to delete ${widget.customer.name}? This will also delete all transactions with this customer.',
+          'هل تريد حذف العميل ${widget.customer.name}؟ سيتم حذف جميع عملياته المرتبطة أيضاً.',
         ),
         actions: [
           TextButton(
@@ -181,16 +173,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
           PopupMenuButton(
             itemBuilder: (context) => [
               const PopupMenuItem(
-                value: 'invoice',
-                child: Row(
-                  children: [
-                    Icon(Icons.receipt_long),
-                    SizedBox(width: 8),
-                    Text('إنشاء فاتورة'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
                 value: 'ledger',
                 child: Row(
                   children: [
@@ -207,7 +189,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                     children: [
                       Icon(Icons.phone),
                       SizedBox(width: 8),
-                      Text('Call'),
+                      Text('اتصال'),
                     ],
                   ),
                 ),
@@ -246,9 +228,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
             ],
             onSelected: (value) {
               switch (value) {
-                case 'invoice':
-                  _createInvoice();
-                  break;
                 case 'ledger':
                   _viewLedger();
                   break;
