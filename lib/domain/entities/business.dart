@@ -14,6 +14,8 @@ class Business {
   final int createdAt;
   final int updatedAt;
 
+  String? get gstin => gstNumber;
+
   const Business({
     this.id,
     required this.name,
