@@ -12,7 +12,7 @@ class AppSettings extends Equatable {
   final int? lastBackupTimestamp;
 
   const AppSettings({
-    this.language = 'en',
+    this.language = 'ar',
     this.theme = 'system',
     this.dateFormat = 'dd/MM/yyyy',
     this.currencyFormat = 'YER',
