@@ -57,7 +57,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _SettingsTile(
             icon: Icons.currency_rupee,
             title: 'Currency',
-            subtitle: settings.currency,
+            subtitle: 'YER - الريال اليمني',
             onTap: () => _showCurrencyDialog(context),
           ),
 
@@ -156,7 +156,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           // Footer
           Center(
             child: Text(
-              'Hisaab - Digital Khatabook',
+              'تموينات الكاملي · Alkamly',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
               ),
@@ -183,6 +183,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return 'English';
       case 'hi':
         return 'हिंदी (Hindi)';
+      case 'ar':
+        return 'العربية';
       default:
         return code;
     }
@@ -219,8 +221,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (value) => Navigator.pop(context, value),
             ),
             RadioListTile<String>(
-              title: const Text('हिंदी (Hindi)'),
-              value: 'hi',
+              title: const Text('العربية'),
+              value: 'ar',
               groupValue: currentLanguage,
               onChanged: (value) => Navigator.pop(context, value),
             ),
@@ -275,30 +277,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _showCurrencyDialog(BuildContext context) async {
     final settingsState = ref.read(settingsProvider);
-    final currentCurrency = settingsState.settings.currency;
+    final currentCurrency = settingsState.settings.currencyFormat;
 
     final selected = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Select Currency'),
+        title: const Text('عملة الحساب'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<String>(
-              title: const Text('INR (₹)'),
-              value: 'INR',
-              groupValue: currentCurrency,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<String>(
-              title: const Text('USD ($)'),
-              value: 'USD',
-              groupValue: currentCurrency,
-              onChanged: (value) => Navigator.pop(context, value),
-            ),
-            RadioListTile<String>(
-              title: const Text('EUR (€)'),
-              value: 'EUR',
+              title: const Text('YER (ر.ي) - الريال اليمني'),
+              value: 'YER',
               groupValue: currentCurrency,
               onChanged: (value) => Navigator.pop(context, value),
             ),
