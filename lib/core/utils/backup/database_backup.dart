@@ -54,7 +54,7 @@ class DatabaseBackup {
     }
 
     // Get current database path
-    final dbPath = await DatabaseHelper.getDatabasePath();
+    final dbPath = await AppDatabase().getDatabasePath();
 
     // Close the database connection before restoring
     await AppDatabase().close();
@@ -150,7 +150,7 @@ class DatabaseBackup {
 
   /// Get database statistics
   static Future<Map<String, dynamic>> _getDatabaseStats() async {
-    final db = await DatabaseHelper.database;
+    final db = await AppDatabase().database;
 
     // Get counts from various tables
     final customerCount = await db.rawQuery('SELECT COUNT(*) as count FROM customers WHERE is_active = 1');
