@@ -25,7 +25,7 @@ class ValidationUtils {
   /// Validate phone number
   static bool isValidPhone(String? phone) {
     if (isEmpty(phone)) return false;
-    final normalized = phone!.replaceAll(RegExp(r'[\\s-]'), '');
+    final normalized = phone!.replaceAll(RegExp(r'[\s-]'), '');
     final regex = RegExp(AppConstants.phoneNumberPattern);
     return regex.hasMatch(normalized);
   }
