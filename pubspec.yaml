@@ -1,5 +1,5 @@
-name: hisaab
-description: A production-grade digital accounting ledger app for small and medium businesses
+name: alkamly_ledger
+description: Offline-first Arabic debt ledger for Tamweenat Alkamly in Yemen
 publish_to: 'none'
 version: 1.0.0+1
 
