@@ -47,7 +47,7 @@ class TransactionListNotifier extends StateNotifier<TransactionListState> {
       },
       (transactions) {
         state = state.copyWith(
-          transactions: transactions,
+          transactions: (transactions as List).cast<Transaction>(),
           isLoading: false,
           error: null,
         );
