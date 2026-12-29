@@ -26,11 +26,11 @@ class DatabaseBackup {
     final fileName = 'alkamly_backup_$timestamp.db';
     final backupPath = path.join(backupDir.path, fileName);
 
-    // Copy database file to backup location
-    final backupFile = await dbFile.copy(backupPath);
-
-    // Get database statistics
+    // Read statistics, close SQLite to flush pending writes, then copy a consistent file.
     final stats = await _getDatabaseStats();
+    await AppDatabase().close();
+    final backupFile = await dbFile.copy(backupPath);
+    await AppDatabase().database;
     final fileSize = await backupFile.length();
 
     return BackupMetadata(
