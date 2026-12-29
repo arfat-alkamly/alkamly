@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../domain/entities/customer.dart';
 
 // Splash & Home
 import '../../presentation/screens/splash/splash_screen.dart';
@@ -76,7 +77,7 @@ class AppRouter {
 
       case Routes.customerDetail:
         final args = settings.arguments as Map<String, dynamic>?;
-        final customer = args?['customer'];
+        final customer = args?['customer'] as Customer?;
         if (customer == null) {
           return _errorRoute('Customer is required');
         }
