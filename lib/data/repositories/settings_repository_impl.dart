@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/error/failures.dart';
+import '../../core/errors/failures.dart';
 import '../../core/utils/backup/database_backup.dart';
 import '../../core/utils/export/data_exporter.dart';
 import '../../domain/entities/settings.dart';
