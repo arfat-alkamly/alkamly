@@ -1,11 +1,11 @@
-import 'package:hisaab11/domain/entities/customer.dart';
-import 'package:hisaab11/domain/entities/transaction.dart';
-import 'package:hisaab11/domain/entities/invoice.dart';
-import 'package:hisaab11/domain/entities/item.dart';
-import 'package:hisaab11/domain/entities/expense.dart';
-import 'package:hisaab11/domain/entities/reminder.dart';
-import 'package:hisaab11/domain/entities/reports.dart';
-import 'package:hisaab11/domain/entities/settings.dart';
+import 'package:alkamly_ledger/domain/entities/customer.dart';
+import 'package:alkamly_ledger/domain/entities/transaction.dart';
+import 'package:alkamly_ledger/domain/entities/invoice.dart';
+import 'package:alkamly_ledger/domain/entities/item.dart';
+import 'package:alkamly_ledger/domain/entities/expense.dart';
+import 'package:alkamly_ledger/domain/entities/reminder.dart';
+import 'package:alkamly_ledger/domain/entities/reports.dart';
+import 'package:alkamly_ledger/domain/entities/settings.dart';
 
 /// Test data helper class
 class TestData {
