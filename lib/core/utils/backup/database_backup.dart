@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
 import '../../../domain/entities/settings.dart';
 import '../../datasources/local/database/app_database.dart';
 
@@ -96,22 +97,30 @@ class DatabaseBackup {
           final timestamp = int.tryParse(timestampStr) ??
               (await entity.lastModified()).millisecondsSinceEpoch ~/ 1000;
 
-          // Get backup stats (if possible)
-          Map<String, dynamic> stats = {
-            'version': 1,
-            'customerCount': 0,
-            'transactionCount': 0,
-            'invoiceCount': 0,
-          };
+          final backupDb = await openDatabase(entity.path, readOnly: true);
+          final customerCount = Sqflite.firstIntValue(
+                await backupDb.rawQuery('SELECT COUNT(*) FROM customers WHERE is_active = 1'),
+              ) ??
+              0;
+          final transactionCount = Sqflite.firstIntValue(
+                await backupDb.rawQuery('SELECT COUNT(*) FROM transactions WHERE is_deleted = 0'),
+              ) ??
+              0;
+          final invoiceCount = Sqflite.firstIntValue(
+                await backupDb.rawQuery('SELECT COUNT(*) FROM invoices WHERE is_deleted = 0'),
+              ) ??
+              0;
+          final version = await backupDb.getVersion();
+          await backupDb.close();
 
           backups.add(BackupMetadata(
             fileName: fileName,
             filePath: entity.path,
             timestamp: timestamp,
-            databaseVersion: stats['version'] as int,
-            customerCount: stats['customerCount'] as int,
-            transactionCount: stats['transactionCount'] as int,
-            invoiceCount: stats['invoiceCount'] as int,
+            databaseVersion: version,
+            customerCount: customerCount,
+            transactionCount: transactionCount,
+            invoiceCount: invoiceCount,
             fileSize: fileSize / (1024 * 1024), // Convert to MB
           ));
         } catch (e) {
