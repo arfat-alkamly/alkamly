@@ -27,7 +27,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
         language: prefs.getString(_keyLanguage) ?? 'en',
         theme: prefs.getString(_keyTheme) ?? 'system',
         dateFormat: prefs.getString(_keyDateFormat) ?? 'dd/MM/yyyy',
-        currencyFormat: prefs.getString(_keyCurrencyFormat) ?? 'INR',
+        currencyFormat: prefs.getString(_keyCurrencyFormat) ?? 'YER',
         autoBackupEnabled: prefs.getBool(_keyAutoBackupEnabled) ?? false,
         autoBackupIntervalDays: prefs.getInt(_keyAutoBackupInterval) ?? 7,
         lastBackupPath: prefs.getString(_keyLastBackupPath),
