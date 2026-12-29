@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Text styles following Material Design 3 typography scale
 class AppTextStyles {
@@ -7,7 +6,7 @@ class AppTextStyles {
   AppTextStyles._();
 
   // Display styles - Large, attention-grabbing text
-  static TextStyle displayLarge = GoogleFonts.roboto(
+  static TextStyle displayLarge = TextStyle(fontFamily: 'Roboto',
     fontSize: 57,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.25,
