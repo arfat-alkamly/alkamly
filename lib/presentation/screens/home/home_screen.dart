@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../providers/customer_provider.dart';
@@ -40,7 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hisaab'),
+        title: const Text(AppConstants.appName),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
