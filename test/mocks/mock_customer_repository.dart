@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:hisaab11/core/error/failures.dart';
-import 'package:hisaab11/domain/entities/customer.dart';
-import 'package:hisaab11/domain/repositories/customer_repository.dart';
+import 'package:alkamly_ledger/core/errors/failures.dart';
+import 'package:alkamly_ledger/domain/entities/customer.dart';
+import 'package:alkamly_ledger/domain/repositories/customer_repository.dart';
 
 class MockCustomerRepository implements CustomerRepository {
   Customer? _mockCustomer;
