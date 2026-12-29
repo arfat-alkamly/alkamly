@@ -100,7 +100,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Customer' : 'Add Customer'),
+        title: Text(_isEditing ? 'تعديل بيانات العميل' : 'إضافة عميل'),
       ),
       body: Form(
         key: _formKey,
@@ -110,8 +110,8 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Customer Name *',
-                hintText: 'Enter customer name',
+                labelText: 'اسم العميل *',
+                hintText: 'اكتب اسم العميل',
                 prefixIcon: Icon(Icons.person),
               ),
               textCapitalization: TextCapitalization.words,
@@ -122,8 +122,8 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
             TextFormField(
               controller: _phoneController,
               decoration: const InputDecoration(
-                labelText: 'Phone Number',
-                hintText: 'Enter phone number',
+                labelText: 'رقم الهاتف',
+                hintText: 'اكتب رقم الهاتف',
                 prefixIcon: Icon(Icons.phone),
               ),
               keyboardType: TextInputType.phone,
@@ -133,22 +133,22 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
             TextFormField(
               controller: _emailController,
               decoration: const InputDecoration(
-                labelText: 'Email',
-                hintText: 'Enter email address',
+                labelText: 'البريد الإلكتروني',
+                hintText: 'اكتب البريد الإلكتروني',
                 prefixIcon: Icon(Icons.email),
               ),
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) return null;
-                return ValidationUtils.isValidEmail(value) ? null : 'Invalid email';
+                return ValidationUtils.isValidEmail(value) ? null : 'البريد الإلكتروني غير صحيح';
               },
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _addressController,
               decoration: const InputDecoration(
-                labelText: 'Address',
-                hintText: 'Enter address',
+                labelText: 'العنوان',
+                hintText: 'اكتب العنوان',
                 prefixIcon: Icon(Icons.location_on),
               ),
               maxLines: 2,
@@ -165,7 +165,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(_isEditing ? 'Update Customer' : 'Add Customer'),
+                  : Text(_isEditing ? 'حفظ التعديلات' : 'Add Customer'),
             ),
           ],
         ),
