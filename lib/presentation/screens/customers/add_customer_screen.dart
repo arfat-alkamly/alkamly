@@ -64,11 +64,9 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
       updatedAt: now,
     );
 
-    final useCase = _isEditing
-        ? ref.read(updateCustomerUseCaseProvider)
-        : ref.read(addCustomerUseCaseProvider);
-
-    final result = await useCase(customer);
+    final result = _isEditing
+        ? await ref.read(updateCustomerUseCaseProvider)(customer)
+        : await ref.read(addCustomerUseCaseProvider)(customer);
 
     result.fold(
       (failure) {
@@ -165,7 +163,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(_isEditing ? 'حفظ التعديلات' : 'Add Customer'),
+                  : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة العميل'),
             ),
           ],
         ),
