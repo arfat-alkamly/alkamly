@@ -25,8 +25,9 @@ class ValidationUtils {
   /// Validate phone number
   static bool isValidPhone(String? phone) {
     if (isEmpty(phone)) return false;
+    final normalized = phone!.replaceAll(RegExp(r'[\\s-]'), '');
     final regex = RegExp(AppConstants.phoneNumberPattern);
-    return regex.hasMatch(phone!);
+    return regex.hasMatch(normalized);
   }
 
   /// Validate GSTIN (India)
@@ -140,7 +141,7 @@ class ValidationUtils {
   /// Get error message for empty field
   static String? validateRequired(String? value, String fieldName) {
     if (isEmpty(value)) {
-      return '$fieldName is required';
+      return '$fieldName مطلوب';
     }
     return null;
   }
@@ -148,10 +149,10 @@ class ValidationUtils {
   /// Get error message for email
   static String? validateEmailField(String? value) {
     if (isEmpty(value)) {
-      return 'Email is required';
+      return 'البريد الإلكتروني مطلوب';
     }
     if (!isValidEmail(value)) {
-      return 'Please enter a valid email';
+      return 'أدخل بريداً إلكترونياً صحيحاً';
     }
     return null;
   }
@@ -159,10 +160,10 @@ class ValidationUtils {
   /// Get error message for phone
   static String? validatePhoneField(String? value) {
     if (isEmpty(value)) {
-      return 'Phone number is required';
+      return 'رقم الهاتف مطلوب';
     }
     if (!isValidPhone(value)) {
-      return 'Please enter a valid 10-digit phone number';
+      return 'أدخل رقم جوال يمني صحيحاً (9 أرقام)';
     }
     return null;
   }
@@ -181,10 +182,10 @@ class ValidationUtils {
   /// Get error message for customer name
   static String? validateCustomerNameField(String? value) {
     if (isEmpty(value)) {
-      return 'Customer name is required';
+      return 'اسم العميل مطلوب';
     }
     if (!isValidCustomerName(value)) {
-      return 'Name must be between ${AppConstants.minCustomerNameLength} and ${AppConstants.maxCustomerNameLength} characters';
+      return 'يجب أن يكون الاسم بين ${AppConstants.minCustomerNameLength} و${AppConstants.maxCustomerNameLength} أحرف';
     }
     return null;
   }
@@ -192,10 +193,10 @@ class ValidationUtils {
   /// Get error message for amount
   static String? validateAmountField(String? value) {
     if (isEmpty(value)) {
-      return 'Amount is required';
+      return 'المبلغ مطلوب';
     }
     if (!isValidAmount(value)) {
-      return 'Please enter a valid amount';
+      return 'أدخل مبلغاً صحيحاً بالريال اليمني';
     }
     return null;
   }
@@ -203,10 +204,10 @@ class ValidationUtils {
   /// Get error message for PIN
   static String? validatePinField(String? value) {
     if (isEmpty(value)) {
-      return 'PIN is required';
+      return 'الرقم السري مطلوب';
     }
     if (!isValidPin(value)) {
-      return 'PIN must be ${AppConstants.pinLength} digits';
+      return 'يجب أن يتكون الرقم السري من ${AppConstants.pinLength} أرقام';
     }
     return null;
   }
@@ -217,7 +218,7 @@ class ValidationUtils {
       return null; // GSTIN is optional
     }
     if (!isValidGstin(value)) {
-      return 'Please enter a valid GSTIN';
+      return 'رقم التسجيل الضريبي غير صحيح';
     }
     return null;
   }
@@ -228,7 +229,7 @@ class ValidationUtils {
       return null; // PAN is optional
     }
     if (!isValidPan(value)) {
-      return 'Please enter a valid PAN';
+      return 'رقم التعريف غير صحيح';
     }
     return null;
   }
@@ -236,7 +237,7 @@ class ValidationUtils {
   /// Get error message for description
   static String? validateDescriptionField(String? value) {
     if (!isValidDescription(value)) {
-      return 'Description cannot exceed ${AppConstants.maxDescriptionLength} characters';
+      return 'لا يمكن أن يتجاوز البيان ${AppConstants.maxDescriptionLength} حرفاً';
     }
     return null;
   }
@@ -244,10 +245,10 @@ class ValidationUtils {
   /// Get error message for confirm PIN match
   static String? validateConfirmPin(String? pin, String? confirmPin) {
     if (isEmpty(confirmPin)) {
-      return 'Please confirm your PIN';
+      return 'أكد الرقم السري';
     }
     if (pin != confirmPin) {
-      return 'PINs do not match';
+      return 'الرقمان السريان غير متطابقين';
     }
     return null;
   }
@@ -280,8 +281,8 @@ class ValidationUtils {
   /// Format phone number (add spaces)
   static String formatPhone(String phone) {
     final cleaned = removeWhitespace(phone);
-    if (cleaned.length == 10) {
-      return '${cleaned.substring(0, 5)} ${cleaned.substring(5)}';
+    if (cleaned.length == 9) {
+      return '${cleaned.substring(0, 3)} ${cleaned.substring(3, 6)} ${cleaned.substring(6)}';
     }
     return cleaned;
   }
@@ -297,10 +298,10 @@ class ValidationUtils {
   /// Get error message for invoice number
   static String? validateInvoiceNumber(String? value) {
     if (isEmpty(value)) {
-      return 'Invoice number is required';
+      return 'رقم الفاتورة مطلوب';
     }
     if (!isValidInvoiceNumber(value)) {
-      return 'Invalid invoice number format';
+      return 'صيغة رقم الفاتورة غير صحيحة';
     }
     return null;
   }
@@ -319,10 +320,10 @@ class ValidationUtils {
   /// Get error message for quantity
   static String? validateQuantity(String? value) {
     if (isEmpty(value)) {
-      return 'Quantity is required';
+      return 'الكمية مطلوبة';
     }
     if (!isValidQuantity(value)) {
-      return 'Please enter a valid quantity';
+      return 'أدخل كمية صحيحة';
     }
     return null;
   }
@@ -341,10 +342,10 @@ class ValidationUtils {
   /// Get error message for rate
   static String? validateRate(String? value) {
     if (isEmpty(value)) {
-      return 'Rate is required';
+      return 'السعر مطلوب';
     }
     if (!isValidRate(value)) {
-      return 'Please enter a valid rate';
+      return 'أدخل سعراً صحيحاً';
     }
     return null;
   }
