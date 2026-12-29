@@ -81,6 +81,12 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   Future<bool> updateAutoBackupInterval(int days) =>
       _save(state.settings.copyWith(autoBackupIntervalDays: days));
 
+  Future<bool> updateLastBackup(String filePath, int timestamp) =>
+      _save(state.settings.copyWith(
+        lastBackupPath: filePath,
+        lastBackupTimestamp: timestamp,
+      ));
+
   String get currentLanguage => state.settings.language;
   String get currentTheme => state.settings.theme;
   String get currentCurrency => state.settings.currencyFormat;

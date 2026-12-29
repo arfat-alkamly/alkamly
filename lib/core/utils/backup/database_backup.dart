@@ -5,175 +5,247 @@ import 'package:sqflite/sqflite.dart';
 import '../../../domain/entities/settings.dart';
 import '../../../data/datasources/local/database/app_database.dart';
 
-/// Utility class for database backup and restore operations
+/// Utility class for safe local SQLite backup, export, integrity verification, and atomic restore.
 class DatabaseBackup {
   DatabaseBackup._();
 
-  /// Create a backup of the database
-  static Future<BackupMetadata> createBackup() async {
-    // Get the database path
+  static const List<String> requiredTables = [
+    'businesses',
+    'customers',
+    'transactions',
+    'reminders',
+    'settings',
+  ];
+
+  /// Validates that [filePath] is a readable SQLite DB passing PRAGMA integrity_check
+  /// and containing all required Alkamly tables. Returns its metadata.
+  static Future<BackupMetadata> verifyBackupIntegrity(String filePath) async {
+    final file = File(filePath);
+    if (!await file.exists()) {
+      throw const FormatException('ملف النسخة الاحتياطية غير موجود');
+    }
+    final length = await file.length();
+    if (length == 0) {
+      throw const FormatException('ملف النسخة الاحتياطية فارغ');
+    }
+
+    // Check SQLite header magic bytes ("SQLite format 3\0")
+    final headerBytes = await file.openRead(0, 16).fold<List<int>>(
+          <int>[],
+          (prev, chunk) => prev..addAll(chunk),
+        );
+    final header = String.fromCharCodes(headerBytes.take(15));
+    if (header != 'SQLite format 3') {
+      throw const FormatException('الملف المختار ليس قاعدة بيانات SQLite صالحة');
+    }
+
+    Database? backupDb;
+    try {
+      backupDb = await openDatabase(filePath, readOnly: true);
+
+      final integrityRows = await backupDb.rawQuery('PRAGMA integrity_check');
+      final integrityStatus =
+          integrityRows.isNotEmpty ? integrityRows.first.values.first?.toString() : null;
+      if (integrityStatus?.toLowerCase() != 'ok') {
+        throw FormatException('فشل فحص سلامة قاعدة البيانات: $integrityStatus');
+      }
+
+      final tableRows = await backupDb.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table'",
+      );
+      final tableNames = tableRows.map((r) => r['name']?.toString() ?? '').toSet();
+      for (final required in requiredTables) {
+        if (!tableNames.contains(required)) {
+          throw FormatException('النسخة لا تحتوي على الجدول المطلوب: $required');
+        }
+      }
+
+      final customerCount = Sqflite.firstIntValue(
+            await backupDb.rawQuery('SELECT COUNT(*) FROM customers WHERE is_active = 1'),
+          ) ??
+          0;
+      final transactionCount = Sqflite.firstIntValue(
+            await backupDb.rawQuery('SELECT COUNT(*) FROM transactions WHERE is_deleted = 0'),
+          ) ??
+          0;
+      final invoiceCount = tableNames.contains('invoices')
+          ? (Sqflite.firstIntValue(
+                await backupDb.rawQuery('SELECT COUNT(*) FROM invoices WHERE is_deleted = 0'),
+              ) ??
+              0)
+          : 0;
+      final version = await backupDb.getVersion();
+
+      final fileName = path.basename(filePath);
+      final timestampStr = fileName
+          .replaceAll('alkamly_backup_', '')
+          .replaceAll('alkamly_safety_', '')
+          .replaceAll('.db', '');
+      final timestamp = int.tryParse(timestampStr) ??
+          (await file.lastModified()).millisecondsSinceEpoch ~/ 1000;
+
+      return BackupMetadata(
+        fileName: fileName,
+        filePath: filePath,
+        timestamp: timestamp,
+        databaseVersion: version,
+        customerCount: customerCount,
+        transactionCount: transactionCount,
+        invoiceCount: invoiceCount,
+        fileSize: length / (1024 * 1024),
+      );
+    } finally {
+      await backupDb?.close();
+    }
+  }
+
+  /// Creates a consistent, integrity-verified local backup inside app storage.
+  static Future<BackupMetadata> createBackup({String prefix = 'alkamly_backup_'}) async {
     final dbPath = await AppDatabase().getDatabasePath();
     final dbFile = File(dbPath);
-
     if (!await dbFile.exists()) {
       throw Exception('Database file not found');
     }
 
-    // Get backup directory
     final backupDir = await _getBackupDirectory();
-
-    // Generate backup filename with timestamp
     final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final fileName = 'alkamly_backup_$timestamp.db';
+    final fileName = '$prefix$timestamp.db';
     final backupPath = path.join(backupDir.path, fileName);
 
-    // Read statistics, close SQLite to flush pending writes, then copy a consistent file.
-    final stats = await _getDatabaseStats();
+    // Flush WAL if active, close DB cleanly before copying bytes.
+    try {
+      final db = await AppDatabase().database;
+      await db.rawQuery('PRAGMA wal_checkpoint(FULL)');
+    } catch (_) {}
+
     await AppDatabase().close();
-    final backupFile = await dbFile.copy(backupPath);
-    await AppDatabase().database;
-    final fileSize = await backupFile.length();
-
-    return BackupMetadata(
-      fileName: fileName,
-      filePath: backupPath,
-      timestamp: timestamp,
-      databaseVersion: stats['version'] as int,
-      customerCount: stats['customerCount'] as int,
-      transactionCount: stats['transactionCount'] as int,
-      invoiceCount: stats['invoiceCount'] as int,
-      fileSize: fileSize / (1024 * 1024), // Convert to MB
-    );
-  }
-
-  /// Restore database from backup
-  static Future<void> restoreBackup(String backupFilePath) async {
-    final backupFile = File(backupFilePath);
-
-    if (!await backupFile.exists()) {
-      throw Exception('Backup file not found');
+    try {
+      await dbFile.copy(backupPath);
+    } finally {
+      await AppDatabase().database;
     }
 
-    // Get current database path
+    try {
+      return await verifyBackupIntegrity(backupPath);
+    } catch (_) {
+      final bad = File(backupPath);
+      if (await bad.exists()) await bad.delete();
+      rethrow;
+    }
+  }
+
+  /// Restores database atomically from [backupFilePath] with rollback on any error.
+  static Future<BackupMetadata> restoreBackup(String backupFilePath) async {
+    // 1. Validate candidate backup BEFORE touching live database.
+    final verified = await verifyBackupIntegrity(backupFilePath);
+
     final dbPath = await AppDatabase().getDatabasePath();
-
-    // Close the database connection before restoring
-    await AppDatabase().close();
-
-    // Delete current database
     final dbFile = File(dbPath);
+    final tempTarget = '$dbPath.restore_tmp';
+
+    // 2. Keep a safety snapshot of current data in memory/temp file.
+    File? safetyCopy;
     if (await dbFile.exists()) {
-      await dbFile.delete();
+      final backupDir = await _getBackupDirectory();
+      final ts = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      safetyCopy = File(path.join(backupDir.path, 'alkamly_safety_$ts.db'));
+      await AppDatabase().close();
+      await dbFile.copy(safetyCopy.path);
+    } else {
+      await AppDatabase().close();
     }
 
-    // Copy backup to database location
-    await backupFile.copy(dbPath);
+    try {
+      // 3. Copy candidate to temp file first, remove stale SQLite journals, then swap.
+      await File(backupFilePath).copy(tempTarget);
+      await _deleteSidecars(dbPath);
+      if (await dbFile.exists()) {
+        await dbFile.delete();
+      }
+      await File(tempTarget).rename(dbPath);
 
-    // Reinitialize database
-    await AppDatabase().database;
+      // 4. Re-open and confirm live DB responds cleanly.
+      final reopened = await AppDatabase().database;
+      await reopened.rawQuery('SELECT COUNT(*) FROM customers');
+      return verified;
+    } catch (e) {
+      // 5. Roll back to safety copy so no existing data is lost.
+      await AppDatabase().close();
+      await _deleteSidecars(dbPath);
+      final tmp = File(tempTarget);
+      if (await tmp.exists()) await tmp.delete();
+      if (safetyCopy != null && await safetyCopy.exists()) {
+        await safetyCopy.copy(dbPath);
+      }
+      await AppDatabase().database;
+      rethrow;
+    }
   }
 
-  /// Get list of available backups
+  /// Imports an external `.db` file chosen by the user, validates integrity,
+  /// restores safely with rollback, and stores a copy in the backups folder.
+  static Future<BackupMetadata> importBackup(String externalFilePath) async {
+    // Validate first before copying or replacing anything.
+    await verifyBackupIntegrity(externalFilePath);
+
+    final backupDir = await _getBackupDirectory();
+    final ts = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final stagedPath = path.join(backupDir.path, 'alkamly_backup_$ts.db');
+    await File(externalFilePath).copy(stagedPath);
+
+    try {
+      return await restoreBackup(stagedPath);
+    } catch (_) {
+      final staged = File(stagedPath);
+      if (await staged.exists()) await staged.delete();
+      rethrow;
+    }
+  }
+
+  static Future<void> _deleteSidecars(String dbPath) async {
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      final f = File('$dbPath$suffix');
+      if (await f.exists()) {
+        await f.delete();
+      }
+    }
+  }
+
+  /// Lists valid local backups sorted newest first.
   static Future<List<BackupMetadata>> getAvailableBackups() async {
     final backupDir = await _getBackupDirectory();
-
-    if (!await backupDir.exists()) {
-      return [];
-    }
+    if (!await backupDir.exists()) return [];
 
     final backups = <BackupMetadata>[];
-
-    // List all .db files in backup directory
     await for (final entity in backupDir.list()) {
       if (entity is File && entity.path.endsWith('.db')) {
         try {
-          final fileName = path.basename(entity.path);
-          final fileSize = await entity.length();
-
-          // Extract timestamp from filename (format: hisaab_backup_TIMESTAMP.db)
-          final timestampStr = fileName
-              .replaceAll('alkamly_backup_', '')
-              .replaceAll('.db', '');
-          final timestamp = int.tryParse(timestampStr) ??
-              (await entity.lastModified()).millisecondsSinceEpoch ~/ 1000;
-
-          final backupDb = await openDatabase(entity.path, readOnly: true);
-          final customerCount = Sqflite.firstIntValue(
-                await backupDb.rawQuery('SELECT COUNT(*) FROM customers WHERE is_active = 1'),
-              ) ??
-              0;
-          final transactionCount = Sqflite.firstIntValue(
-                await backupDb.rawQuery('SELECT COUNT(*) FROM transactions WHERE is_deleted = 0'),
-              ) ??
-              0;
-          final invoiceCount = Sqflite.firstIntValue(
-                await backupDb.rawQuery('SELECT COUNT(*) FROM invoices WHERE is_deleted = 0'),
-              ) ??
-              0;
-          final version = await backupDb.getVersion();
-          await backupDb.close();
-
-          backups.add(BackupMetadata(
-            fileName: fileName,
-            filePath: entity.path,
-            timestamp: timestamp,
-            databaseVersion: version,
-            customerCount: customerCount,
-            transactionCount: transactionCount,
-            invoiceCount: invoiceCount,
-            fileSize: fileSize / (1024 * 1024), // Convert to MB
-          ));
-        } catch (e) {
-          // Skip invalid backup files
+          final meta = await verifyBackupIntegrity(entity.path);
+          backups.add(meta);
+        } catch (_) {
+          // Skip invalid or corrupted backup files
           continue;
         }
       }
     }
 
-    // Sort by timestamp descending (newest first)
     backups.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-
     return backups;
   }
 
-  /// Delete a backup file
   static Future<void> deleteBackup(String backupFilePath) async {
     final file = File(backupFilePath);
-
     if (await file.exists()) {
       await file.delete();
     }
   }
 
-  /// Get backup directory
   static Future<Directory> _getBackupDirectory() async {
     final documentsDir = await getApplicationDocumentsDirectory();
     final backupDir = Directory(path.join(documentsDir.path, 'backups'));
-
     if (!await backupDir.exists()) {
       await backupDir.create(recursive: true);
     }
-
     return backupDir;
-  }
-
-  /// Get database statistics
-  static Future<Map<String, dynamic>> _getDatabaseStats() async {
-    final db = await AppDatabase().database;
-
-    // Get counts from various tables
-    final customerCount = await db.rawQuery('SELECT COUNT(*) as count FROM customers WHERE is_active = 1');
-    final transactionCount = await db.rawQuery('SELECT COUNT(*) as count FROM transactions WHERE is_deleted = 0');
-    final invoiceCount = await db.rawQuery('SELECT COUNT(*) as count FROM invoices WHERE is_deleted = 0');
-
-    // Get database version
-    final version = await db.getVersion();
-
-    return {
-      'version': version,
-      'customerCount': customerCount[0]['count'] as int,
-      'transactionCount': transactionCount[0]['count'] as int,
-      'invoiceCount': invoiceCount[0]['count'] as int,
-    };
   }
 }
