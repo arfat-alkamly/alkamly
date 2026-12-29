@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:sqflite/sqflite.dart';
-import '../../core/error/failures.dart';
+import '../../core/errors/failures.dart';
 import '../../domain/entities/expense.dart';
 import '../../domain/repositories/expense_repository.dart';
 import '../datasources/local/database/dao/expense_dao.dart';
