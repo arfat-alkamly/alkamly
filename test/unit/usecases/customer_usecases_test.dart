@@ -104,7 +104,7 @@ void main() {
 
       test('should return ValidationFailure for invalid business ID', () async {
         // Act
-        final result = await useCase(0);
+        final result = await useCase(businessId: 0);
 
         // Assert
         expect(result.isLeft(), true);
@@ -213,7 +213,7 @@ void main() {
 
       test('should return ValidationFailure for invalid ID', () async {
         // Act
-        final result = await useCase(businessId: 0);
+        final result = await useCase(0);
 
         // Assert
         expect(result.isLeft(), true);
