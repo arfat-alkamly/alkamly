@@ -57,7 +57,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     _descriptionController.text = expense.description ?? '';
     _selectedCategory = expense.category;
     _expenseDate = DateTime.fromMillisecondsSinceEpoch(expense.expenseDate * 1000);
-    _receiptPath = expense.receiptPath;
+    _receiptPath = expense.attachmentPath;
   }
 
   @override
@@ -96,13 +96,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     final expense = Expense(
       id: _isEditMode ? widget.expense!.id : null,
       businessId: businessId,
+      title: _descriptionController.text.trim().isEmpty
+          ? _selectedCategory
+          : _descriptionController.text.trim(),
       category: _selectedCategory,
       amount: double.parse(_amountController.text),
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
       expenseDate: expenseDate,
-      receiptPath: _receiptPath,
+      attachmentPath: _receiptPath,
       createdAt: _isEditMode ? widget.expense!.createdAt : now,
       updatedAt: now,
     );
@@ -266,7 +269,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                           suffixIcon: Icon(Icons.arrow_drop_down),
                         ),
                         child: Text(
-                          app_date.AppDateUtils.formatDate(
+                          app_date.AppDateUtils.formatTimestamp(
                             _expenseDate.millisecondsSinceEpoch ~/ 1000,
                           ),
                         ),
