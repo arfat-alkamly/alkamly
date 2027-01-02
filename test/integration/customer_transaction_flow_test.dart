@@ -15,7 +15,6 @@ void main() {
         name: 'Test Customer',
         phone: '9876543210',
         currentBalance: 0.0,
-        isDeleted: false,
         createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
@@ -34,7 +33,6 @@ void main() {
         amount: 1000.0,
         transactionDate: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         description: 'You gave ₹1,000',
-        isDeleted: false,
         createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
@@ -56,7 +54,6 @@ void main() {
         amount: 500.0,
         transactionDate: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         description: 'You got ₹500',
-        isDeleted: false,
         createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
@@ -113,17 +110,16 @@ void main() {
         name: 'To Be Deleted',
         phone: '9876543210',
         currentBalance: 500.0,
-        isDeleted: false,
         createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
 
-      expect(customer.isDeleted, false);
+      expect(customer.isActive, true);
 
       // Soft delete
-      final deletedCustomer = customer.copyWith(isDeleted: true);
+      final deletedCustomer = customer.copyWith(isActive: false);
 
-      expect(deletedCustomer.isDeleted, true);
+      expect(deletedCustomer.isActive, false);
       expect(deletedCustomer.id, customer.id);
       expect(deletedCustomer.name, customer.name);
 
@@ -167,8 +163,7 @@ void main() {
           amount: 1000.0,
           transactionDate: lastWeek,
           description: 'Old transaction',
-          isDeleted: false,
-          createdAt: lastWeek,
+            createdAt: lastWeek,
           updatedAt: lastWeek,
         ),
         Transaction(
@@ -179,8 +174,7 @@ void main() {
           amount: 500.0,
           transactionDate: yesterday,
           description: 'Recent transaction',
-          isDeleted: false,
-          createdAt: yesterday,
+            createdAt: yesterday,
           updatedAt: yesterday,
         ),
         Transaction(
@@ -191,8 +185,7 @@ void main() {
           amount: 300.0,
           transactionDate: now,
           description: 'Latest transaction',
-          isDeleted: false,
-          createdAt: now,
+            createdAt: now,
           updatedAt: now,
         ),
       ];
