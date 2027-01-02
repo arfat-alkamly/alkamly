@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/currency_utils.dart';
+import '../../../domain/entities/transaction.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
 import '../../providers/report_provider.dart';
 import '../../widgets/common/error_state.dart';
@@ -66,7 +67,7 @@ class _DaybookReportScreenState extends ConsumerState<DaybookReportScreen> {
     );
   }
 
-  Widget _transactionTile(dynamic transaction) {
+  Widget _transactionTile(Transaction transaction) {
     final isCredit = transaction.isCredit;
     return Card(
       child: ListTile(
