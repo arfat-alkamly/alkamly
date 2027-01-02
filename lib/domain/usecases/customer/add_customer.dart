@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../core/errors/failures.dart';
+import '../../../core/utils/validation_utils.dart';
 import '../../entities/customer.dart';
 import '../../repositories/customer_repository.dart';
 
@@ -14,6 +15,14 @@ class AddCustomer {
     if (customer.name.trim().isEmpty) {
       return const Left(
         ValidationFailure(message: 'Customer name is required'),
+      );
+    }
+
+    if (customer.phone != null &&
+        customer.phone!.trim().isNotEmpty &&
+        !ValidationUtils.isValidPhone(customer.phone)) {
+      return const Left(
+        ValidationFailure(message: 'Enter a valid Yemen phone number'),
       );
     }
 
