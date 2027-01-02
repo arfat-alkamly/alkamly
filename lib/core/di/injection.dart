@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasources/local/database/dao/customer_dao.dart';
+import '../../data/datasources/local/database/dao/expense_dao.dart';
 import '../../data/datasources/local/database/dao/transaction_dao.dart';
 import '../../data/repositories/customer_repository_impl.dart';
+import '../../data/repositories/expense_repository_impl.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/repositories/customer_repository.dart';
+import '../../domain/repositories/expense_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/usecases/customer/add_customer.dart';
 import '../../domain/usecases/customer/delete_customer.dart';
@@ -17,6 +20,11 @@ import '../../domain/usecases/transaction/get_transactions.dart';
 import '../../domain/usecases/transaction/get_transactions_by_customer.dart';
 
 final customerDaoProvider = Provider<CustomerDao>((ref) => CustomerDao());
+final expenseDaoProvider = Provider<ExpenseDao>((ref) => ExpenseDao());
+final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
+  return ExpenseRepositoryImpl(ref.read(expenseDaoProvider));
+});
+
 final transactionDaoProvider =
     Provider<TransactionDao>((ref) => TransactionDao());
 
