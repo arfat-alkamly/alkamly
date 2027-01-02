@@ -37,7 +37,7 @@ void main() {
         expect(result.isRight(), true);
         result.fold(
           (l) => fail('Should not return failure'),
-          (r) => expect(r, TestData.customer1.id),
+          (r) => expect(r, TestData.customer1),
         );
         print('✅ AddCustomer - valid data test passed');
       });
