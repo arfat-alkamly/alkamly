@@ -106,7 +106,7 @@ class ExpenseDao extends BaseDao<ExpenseModel> {
   }
 
   /// Get expenses breakdown by category
-  Future<Map<String, double>> getExpensesByCategory Breakdown({
+  Future<Map<String, double>> getExpensesByCategoryBreakdown({
     required int businessId,
     required int startDate,
     required int endDate,
