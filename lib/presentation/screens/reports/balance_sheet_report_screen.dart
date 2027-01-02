@@ -61,7 +61,7 @@ class _BalanceSheetReportScreenState
     );
   }
 
-  Widget _customerBalances(String title, List<CustomerBalance> balances {
+  Widget _customerBalances(String title, List<CustomerBalance> balances) {
     if (balances.isEmpty) return const SizedBox.shrink();
     return Card(
       child: Padding(
