@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:sqflite/sqflite.dart' hide DatabaseException;
 import '../../core/errors/failures.dart';
+import '../../core/errors/exceptions.dart';
 import '../../domain/entities/reports.dart';
 import '../../domain/repositories/reports_repository.dart';
 import '../datasources/local/database/dao/customer_dao.dart';
@@ -39,7 +40,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
       }
 
       // Get transactions for the period
-      final transactionModels = await transactionDao.getTransactionsByDateRange(
+      final transactionModels = await transactionDao.getCustomerTransactionsByDateRange(
         customerId: customerId,
         startDate: startDate,
         endDate: endDate,
@@ -273,7 +274,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
     int businessId,
   ) async {
     try {
-      final customers = await customerDao.getCustomersWithReceivables(
+      final customers = await customerDao.getCustomersWithOutstanding(
         businessId: businessId,
       );
 
@@ -298,7 +299,7 @@ class ReportsRepositoryImpl implements ReportsRepository {
     int businessId,
   ) async {
     try {
-      final customers = await customerDao.getCustomersWithPayables(
+      final customers = await customerDao.getCustomersWithCredit(
         businessId: businessId,
       );
 
