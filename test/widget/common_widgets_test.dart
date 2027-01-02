@@ -83,9 +83,11 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: EmptyStates.customers(
-                tester.element(find.byType(Scaffold)),
-                onAddCustomer: () {},
+              body: Builder(
+                builder: (context) => EmptyStates.customers(
+                  context,
+                  onAddCustomer: () {},
+                ),
               ),
             ),
           ),
@@ -152,8 +154,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ErrorStates.network(
-                tester.element(find.byType(Scaffold)),
+              body: Builder(
+                builder: (context) => ErrorStates.network(context),
               ),
             ),
           ),
@@ -170,11 +172,13 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: ErrorStates.custom(
-                tester.element(find.byType(Scaffold)),
-                message: 'Custom Error',
-                subtitle: 'Custom subtitle',
-                icon: Icons.warning,
+              body: Builder(
+                builder: (context) => ErrorStates.custom(
+                  context,
+                  message: 'Custom Error',
+                  subtitle: 'Custom subtitle',
+                  icon: Icons.warning,
+                ),
               ),
             ),
           ),
@@ -252,8 +256,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: LoadingSkeletons.customerListItem(
-                tester.element(find.byType(Scaffold)),
+              body: Builder(
+                builder: (context) => LoadingSkeletons.customerListItem(context),
               ),
             ),
           ),
@@ -270,8 +274,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: LoadingSkeletons.transactionListItem(
-                tester.element(find.byType(Scaffold)),
+              body: Builder(
+                builder: (context) => LoadingSkeletons.transactionListItem(context),
               ),
             ),
           ),
