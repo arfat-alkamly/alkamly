@@ -157,8 +157,22 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
       updatedAt: now,
     );
 
-    // Save invoice
-    final success = await ref.read(invoiceProvider.notifier).addInvoice(invoice);
+    // Persist invoice and its line items together.
+    final invoiceItems = _invoiceItems.map((item) => InvoiceItem(
+      invoiceId: 0,
+      itemId: item.itemId,
+      itemName: item.itemName,
+      quantity: item.quantity.toDouble(),
+      rate: item.unitPrice,
+      taxableAmount: item.quantity * item.unitPrice,
+      taxRate: item.taxRate,
+      taxAmount: item.taxAmount,
+      totalAmount: item.total,
+      createdAt: now,
+    )).toList();
+    final success = await ref
+        .read(invoiceProvider.notifier)
+        .addInvoice(invoice, items: invoiceItems);
 
     if (mounted) {
       if (success) {
