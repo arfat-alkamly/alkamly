@@ -232,7 +232,7 @@ class _ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isProduct = item.itemType == 'PRODUCT';
+    final isProduct = item.category == 'PRODUCT';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -292,10 +292,10 @@ class _ItemCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (item.hsn != null) ...[
+                        if (item.hsnCode != null) ...[
                           const SizedBox(width: 8),
                           Text(
-                            'HSN: ${item.hsn}',
+                            'HSN: ${item.hsnCode}',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
