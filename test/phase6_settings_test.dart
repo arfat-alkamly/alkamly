@@ -6,7 +6,7 @@ void main() {
     test('AppSettings - Default Values', () {
       const settings = AppSettings();
 
-      expect(settings.language, 'en');
+      expect(settings.language, 'ar');
       expect(settings.theme, 'system');
       expect(settings.dateFormat, 'dd/MM/yyyy');
       expect(settings.currencyFormat, 'INR');
