@@ -45,9 +45,9 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
     _descriptionController.text = item.description ?? '';
     _salePriceController.text = item.salePrice.toString();
     _purchasePriceController.text = item.purchasePrice?.toString() ?? '';
-    _hsnController.text = item.hsn ?? '';
-    _gstRateController.text = item.gstRate?.toString() ?? '18';
-    _itemType = item.itemType;
+    _hsnController.text = item.hsnCode ?? '';
+    _gstRateController.text = item.taxRate.toString();
+    _itemType = item.category ?? 'GENERAL';
   }
 
   @override
@@ -78,14 +78,14 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
-      itemType: _itemType,
+      category: _itemType,
       salePrice: double.parse(_salePriceController.text),
       purchasePrice: _purchasePriceController.text.trim().isEmpty
-          ? null
+          ? 0.0
           : double.parse(_purchasePriceController.text),
-      hsn: _hsnController.text.trim().isEmpty ? null : _hsnController.text.trim(),
-      gstRate: _gstRateController.text.trim().isEmpty
-          ? null
+      hsnCode: _hsnController.text.trim().isEmpty ? null : _hsnController.text.trim(),
+      taxRate: _gstRateController.text.trim().isEmpty
+          ? 0.0
           : double.parse(_gstRateController.text),
       createdAt: _isEditMode ? widget.item!.createdAt : now,
       updatedAt: now,
