@@ -88,7 +88,7 @@ void main() {
         mockRepository.setupGetCustomers(customers);
 
         // Act
-        final result = await useCase(1);
+        final result = await useCase(businessId: 1);
 
         // Assert
         expect(result.isRight(), true);
@@ -104,7 +104,7 @@ void main() {
 
       test('should return ValidationFailure for invalid business ID', () async {
         // Act
-        final result = await useCase(0);
+        final result = await useCase(businessId: 0);
 
         // Assert
         expect(result.isLeft(), true);
@@ -128,7 +128,7 @@ void main() {
         mockRepository.setupGetCustomerById(TestData.customer1);
 
         // Act
-        final result = await useCase(1);
+        final result = await useCase(businessId: 1);
 
         // Assert
         expect(result.isRight(), true);
@@ -204,7 +204,7 @@ void main() {
         mockRepository.setupDeleteCustomer();
 
         // Act
-        final result = await useCase(1);
+        final result = await useCase(businessId: 1);
 
         // Assert
         expect(result.isRight(), true);
@@ -213,7 +213,7 @@ void main() {
 
       test('should return ValidationFailure for invalid ID', () async {
         // Act
-        final result = await useCase(0);
+        final result = await useCase(businessId: 0);
 
         // Assert
         expect(result.isLeft(), true);
