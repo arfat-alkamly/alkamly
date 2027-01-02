@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:sqflite/sqflite.dart' hide DatabaseException;
 import '../../core/errors/failures.dart';
+import '../../core/errors/exceptions.dart';
 import '../../domain/entities/report.dart';
 import '../../domain/repositories/report_repository.dart';
 import '../datasources/local/database/dao/customer_dao.dart';
