@@ -48,6 +48,7 @@ class TestData {
     name: 'Deleted Customer',
     phone: '9876543212',
     currentBalance: 0.0,
+    isActive: false,
     createdAt: lastMonth,
     updatedAt: lastMonth,
   );
