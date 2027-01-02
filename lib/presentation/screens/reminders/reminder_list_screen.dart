@@ -227,12 +227,12 @@ class _ReminderCard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: _getTypeColor(reminder.reminderType).withOpacity(0.1),
+                      color: _getTypeColor(reminder.title).withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      _getTypeIcon(reminder.reminderType),
-                      color: _getTypeColor(reminder.reminderType),
+                      _getTypeIcon(reminder.title),
+                      color: _getTypeColor(reminder.title),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -243,19 +243,19 @@ class _ReminderCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _formatReminderType(reminder.reminderType),
+                          _formatReminderType(reminder.title),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        if (reminder.customerName != null)
+                        if (reminder.customerId > 0)
                           Row(
                             children: [
                               const Icon(Icons.person, size: 14),
                               const SizedBox(width: 4),
                               Text(
-                                reminder.customerName!,
+                                'Customer #${reminder.customerId}',
                                 style: theme.textTheme.bodyMedium,
                               ),
                             ],
@@ -332,7 +332,7 @@ class _ReminderCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        app_date.AppDateUtils.formatDate(reminder.reminderDate),
+                        app_date.AppDateUtils.formatTimestamp(reminder.reminderDate),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: isOverdue ? Colors.red : null,
                           fontWeight: isOverdue ? FontWeight.w600 : null,
