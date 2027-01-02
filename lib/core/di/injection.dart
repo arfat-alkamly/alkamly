@@ -5,16 +5,19 @@ import '../../data/datasources/local/database/dao/expense_dao.dart';
 import '../../data/datasources/local/database/dao/item_dao.dart';
 import '../../data/datasources/local/database/dao/invoice_dao.dart';
 import '../../data/datasources/local/database/dao/invoice_item_dao.dart';
+import '../../data/datasources/local/database/dao/reminder_dao.dart';
 import '../../data/datasources/local/database/dao/transaction_dao.dart';
 import '../../data/repositories/customer_repository_impl.dart';
 import '../../data/repositories/expense_repository_impl.dart';
 import '../../data/repositories/item_repository_impl.dart';
 import '../../data/repositories/invoice_repository_impl.dart';
+import '../../data/repositories/reminder_repository_impl.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/repositories/customer_repository.dart';
 import '../../domain/repositories/expense_repository.dart';
 import '../../domain/repositories/item_repository.dart';
 import '../../domain/repositories/invoice_repository.dart';
+import '../../domain/repositories/reminder_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/usecases/customer/add_customer.dart';
 import '../../domain/usecases/customer/delete_customer.dart';
@@ -27,6 +30,11 @@ import '../../domain/usecases/transaction/get_transactions.dart';
 import '../../domain/usecases/transaction/get_transactions_by_customer.dart';
 
 final customerDaoProvider = Provider<CustomerDao>((ref) => CustomerDao());
+final reminderDaoProvider = Provider<ReminderDao>((ref) => ReminderDao());
+final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
+  return ReminderRepositoryImpl(ref.read(reminderDaoProvider));
+});
+
 final invoiceDaoProvider = Provider<InvoiceDao>((ref) => InvoiceDao());
 final invoiceItemDaoProvider = Provider<InvoiceItemDao>((ref) => InvoiceItemDao());
 final invoiceRepositoryProvider = Provider<InvoiceRepository>((ref) {
