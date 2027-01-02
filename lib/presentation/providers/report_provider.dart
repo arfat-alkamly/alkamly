@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/reports.dart';
-import '../../domain/usecases/reports/generate_ledger_report_usecase.dart';
-import '../../domain/usecases/reports/generate_daybook_report_usecase.dart';
-import '../../domain/usecases/reports/generate_profit_loss_report_usecase.dart';
-import '../../domain/usecases/reports/generate_balance_sheet_report_usecase.dart';
+import '../../domain/usecases/reports/generate_ledger_report.dart';
+import '../../domain/usecases/reports/generate_daybook_report.dart';
+import '../../domain/usecases/reports/generate_profit_loss_report.dart';
+import '../../domain/usecases/reports/generate_balance_sheet.dart';
 
 /// Report state
 class ReportState {
@@ -54,16 +54,16 @@ class ReportState {
 
 /// Report provider
 class ReportNotifier extends StateNotifier<ReportState> {
-  final GenerateLedgerReportUseCase _generateLedgerReportUseCase;
-  final GenerateDaybookReportUseCase _generateDaybookReportUseCase;
-  final GenerateProfitLossReportUseCase _generateProfitLossReportUseCase;
-  final GenerateBalanceSheetReportUseCase _generateBalanceSheetReportUseCase;
+  final GenerateLedgerReport _generateLedgerReportUseCase;
+  final GenerateDaybookReport _generateDaybookReportUseCase;
+  final GenerateProfitLossReport _generateProfitLossReportUseCase;
+  final GenerateBalanceSheet _generateBalanceSheetReportUseCase;
 
   ReportNotifier({
-    required GenerateLedgerReportUseCase generateLedgerReportUseCase,
-    required GenerateDaybookReportUseCase generateDaybookReportUseCase,
-    required GenerateProfitLossReportUseCase generateProfitLossReportUseCase,
-    required GenerateBalanceSheetReportUseCase generateBalanceSheetReportUseCase,
+    required GenerateLedgerReport generateLedgerReportUseCase,
+    required GenerateDaybookReport generateDaybookReportUseCase,
+    required GenerateProfitLossReport generateProfitLossReportUseCase,
+    required GenerateBalanceSheet generateBalanceSheetReportUseCase,
   })  : _generateLedgerReportUseCase = generateLedgerReportUseCase,
         _generateDaybookReportUseCase = generateDaybookReportUseCase,
         _generateProfitLossReportUseCase = generateProfitLossReportUseCase,
@@ -82,13 +82,11 @@ class ReportNotifier extends StateNotifier<ReportState> {
       currentReportType: 'LEDGER',
     );
 
-    final params = LedgerReportParams(
+    final result = await _generateLedgerReportUseCase(
       customerId: customerId,
       startDate: startDate,
       endDate: endDate,
     );
-
-    final result = await _generateLedgerReportUseCase(params);
 
     result.fold(
       (failure) => state = state.copyWith(
@@ -114,13 +112,10 @@ class ReportNotifier extends StateNotifier<ReportState> {
       currentReportType: 'DAYBOOK',
     );
 
-    final params = DaybookReportParams(
+    final result = await _generateDaybookReportUseCase(
       businessId: businessId,
-      startDate: startDate,
-      endDate: endDate,
+      date: startDate,
     );
-
-    final result = await _generateDaybookReportUseCase(params);
 
     result.fold(
       (failure) => state = state.copyWith(
@@ -146,13 +141,11 @@ class ReportNotifier extends StateNotifier<ReportState> {
       currentReportType: 'PROFIT_LOSS',
     );
 
-    final params = ProfitLossReportParams(
+    final result = await _generateProfitLossReportUseCase(
       businessId: businessId,
       startDate: startDate,
       endDate: endDate,
     );
-
-    final result = await _generateProfitLossReportUseCase(params);
 
     result.fold(
       (failure) => state = state.copyWith(
@@ -177,12 +170,10 @@ class ReportNotifier extends StateNotifier<ReportState> {
       currentReportType: 'BALANCE_SHEET',
     );
 
-    final params = BalanceSheetReportParams(
+    final result = await _generateBalanceSheetReportUseCase(
       businessId: businessId,
       asOfDate: asOfDate,
     );
-
-    final result = await _generateBalanceSheetReportUseCase(params);
 
     result.fold(
       (failure) => state = state.copyWith(
