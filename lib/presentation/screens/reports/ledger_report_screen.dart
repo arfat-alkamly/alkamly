@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
 import '../../../domain/entities/customer.dart';
+import '../../../domain/entities/transaction.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/report_provider.dart';
 import '../../widgets/common/loading_skeleton.dart';
@@ -244,7 +245,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
                               prefixIcon: Icon(Icons.calendar_today),
                             ),
                             child: Text(
-                              app_date.AppDateUtils.formatDate(
+                              app_date.AppDateUtils.formatTimestamp(
                                 _startDate.millisecondsSinceEpoch ~/ 1000,
                               ),
                               style: const TextStyle(fontSize: 14),
@@ -263,7 +264,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
                               prefixIcon: Icon(Icons.calendar_today),
                             ),
                             child: Text(
-                              app_date.AppDateUtils.formatDate(
+                              app_date.AppDateUtils.formatTimestamp(
                                 _endDate.millisecondsSinceEpoch ~/ 1000,
                               ),
                               style: const TextStyle(fontSize: 14),
@@ -388,7 +389,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
                 _buildSummaryRow('Customer:', report.customerName),
                 _buildSummaryRow(
                   'Period:',
-                  '${app_date.AppDateUtils.formatDate(report.startDate)} - ${app_date.AppDateUtils.formatDate(report.endDate)}',
+                  '${app_date.AppDateUtils.formatTimestamp(report.startDate)} - ${app_date.AppDateUtils.formatTimestamp(report.endDate)}',
                 ),
                 _buildSummaryRow('Opening Balance:', CurrencyUtils.formatCurrency(report.openingBalance)),
                 const Divider(),
@@ -522,7 +523,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
                       ),
                       const SizedBox(height: 8),
                       // Transaction Rows
-                      ...report.transactions.map((txn) => _buildTransactionRow(txn)),
+                      ..._buildTransactionRows(report.transactions, report.openingBalance),
                     ],
                   ),
               ],
@@ -557,7 +558,15 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
     );
   }
 
-  Widget _buildTransactionRow(LedgerTransaction txn) {
+  List<Widget> _buildTransactionRows(List<Transaction> transactions, double openingBalance) {
+    var runningBalance = openingBalance;
+    return transactions.map((transaction) {
+      runningBalance += transaction.isCredit ? transaction.amount : -transaction.amount;
+      return _buildTransactionRow(transaction, runningBalance);
+    }).toList();
+  }
+
+  Widget _buildTransactionRow(Transaction txn, double runningBalance) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
@@ -570,7 +579,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
           Expanded(
             flex: 2,
             child: Text(
-              app_date.AppDateUtils.formatDate(txn.date),
+              app_date.AppDateUtils.formatTimestamp(txn.transactionDate),
               style: const TextStyle(fontSize: 12),
             ),
           ),
@@ -586,7 +595,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
           Expanded(
             flex: 2,
             child: Text(
-              txn.type == 'CREDIT' ? CurrencyUtils.formatCurrency(txn.amount) : '-',
+              txn.transactionType == 'CREDIT' ? CurrencyUtils.formatCurrency(txn.amount) : '-',
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontSize: 12,
@@ -598,7 +607,7 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
           Expanded(
             flex: 2,
             child: Text(
-              txn.type == 'DEBIT' ? CurrencyUtils.formatCurrency(txn.amount) : '-',
+              txn.transactionType == 'DEBIT' ? CurrencyUtils.formatCurrency(txn.amount) : '-',
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontSize: 12,
@@ -610,12 +619,12 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
           Expanded(
             flex: 2,
             child: Text(
-              CurrencyUtils.formatCurrency(txn.runningBalance),
+              CurrencyUtils.formatCurrency(runningBalance),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: txn.runningBalance >= 0 ? Colors.green : Colors.red,
+                color: runningBalance >= 0 ? Colors.green : Colors.red,
               ),
             ),
           ),
