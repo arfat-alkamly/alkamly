@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: alkamly-android-ci-${{ github.ref }}
+  group: alkamly-android-ci-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
