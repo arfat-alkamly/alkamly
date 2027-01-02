@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
-import '../../../domain/usecases/reports/generate_balance_sheet_report.dart';
 import '../../providers/report_provider.dart';
 import '../../widgets/common/loading_skeleton.dart';
 import '../../widgets/common/error_state.dart';
@@ -46,12 +45,10 @@ class _BalanceSheetReportScreenState extends ConsumerState<BalanceSheetReportScr
   Future<void> _generateReport() async {
     setState(() => _isGenerating = true);
 
-    final params = BalanceSheetReportParams(
+    await ref.read(reportProvider.notifier).generateBalanceSheetReport(
+      businessId: 1,
       asOfDate: _asOfDate.millisecondsSinceEpoch ~/ 1000,
-      businessId: 1, // TODO: Get from BusinessProvider
     );
-
-    await ref.read(reportProvider.notifier).generateBalanceSheetReport(params);
 
     setState(() => _isGenerating = false);
   }
