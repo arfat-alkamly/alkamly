@@ -221,7 +221,7 @@ class ItemNotifier extends StateNotifier<ItemState> {
   /// Filter items by type
   List<Item> getItemsByType(String itemType) {
     return state.items
-        .where((item) => item.itemType == itemType)
+        .where((item) => item.category == itemType)
         .toList();
   }
 
@@ -233,7 +233,7 @@ class ItemNotifier extends StateNotifier<ItemState> {
 
   /// Get active items (not deleted)
   List<Item> get activeItems {
-    return state.items.where((item) => !item.isDeleted).toList();
+    return state.items.where((item) => item.isActive).toList();
   }
 
   /// Get items sorted by name
