@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import '../../../core/error/failures.dart';
+import '../../../core/errors/failures.dart';
 import '../../repositories/invoice_repository.dart';
 
 /// Use case for getting the next invoice number
