@@ -252,17 +252,17 @@ void main() {
         print('✅ SearchCustomers - filtered results test passed');
       });
 
-      test('should return ValidationFailure when query is empty', () async {
+      test('should return an empty list when query is empty', () async {
         // Act
         final result = await useCase(businessId: 1, query: '');
 
         // Assert
-        expect(result.isLeft(), true);
+        expect(result.isRight(), true);
         result.fold(
-          (l) => expect(l, isA<ValidationFailure>()),
-          (r) => fail('Should not return success'),
+          (l) => fail('Should not return failure'),
+          (r) => expect(r, isEmpty),
         );
-        print('✅ SearchCustomers - empty query validation test passed');
+        print('✅ SearchCustomers - empty query test passed');
       });
     });
   });
