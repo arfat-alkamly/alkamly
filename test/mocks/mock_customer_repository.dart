@@ -58,7 +58,7 @@ class MockCustomerRepository implements CustomerRepository {
         .where((customer) => customer.businessId == businessId)
         .toList();
     final start = offset ?? 0;
-    final end = limit == null ? customers.length : (start + limit).clamp(0, customers.length);
+    final end = limit == null ? customers.length : (start + limit).clamp(0, customers.length).toInt();
     return Right(customers.skip(start).take(end - start).toList());
   }
 
