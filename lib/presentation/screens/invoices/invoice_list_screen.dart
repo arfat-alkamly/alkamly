@@ -175,8 +175,8 @@ class _InvoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final statusColor = _getStatusColor(invoice.paymentStatus);
-    final statusIcon = _getStatusIcon(invoice.paymentStatus);
+    final statusColor = _getStatusColor(invoice.status);
+    final statusIcon = _getStatusIcon(invoice.status);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -217,7 +217,7 @@ class _InvoiceCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          _formatStatus(invoice.paymentStatus),
+                          _formatStatus(invoice.status),
                           style: TextStyle(
                             color: statusColor,
                             fontWeight: FontWeight.w600,
@@ -242,7 +242,7 @@ class _InvoiceCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      invoice.customerName ?? 'Customer',
+                      'Customer #${invoice.customerId}' ?? 'Customer',
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -260,7 +260,7 @@ class _InvoiceCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    app_date.AppDateUtils.formatDate(invoice.invoiceDate),
+                    app_date.AppDateUtils.formatTimestamp(invoice.invoiceDate),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -291,7 +291,7 @@ class _InvoiceCard extends StatelessWidget {
               ),
 
               // Paid amount (if partially paid)
-              if (invoice.paymentStatus == 'PARTIAL' && invoice.paidAmount > 0) ...[
+              if (invoice.status == 'PARTIAL' && invoice.paidAmount > 0) ...[
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
