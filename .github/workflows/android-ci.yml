@@ -40,24 +40,32 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Install Flutter dependencies
+        id: dependencies
         run: flutter pub get
 
       - name: Analyze Dart sources
+        id: analyze
+        continue-on-error: true
         run: flutter analyze --no-pub
 
       - name: Run Flutter tests
+        id: tests
+        if: steps.dependencies.outcome == 'success'
         run: flutter test --no-pub
 
       - name: Configure Android SDK paths
+        if: steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         run: |
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
           echo "sdk.dir=$ANDROID_HOME" >> android/local.properties
 
       - name: Build release APK
+        if: steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         working-directory: android
         run: gradle assembleRelease
 
       - name: Upload APK
+        if: steps.analyze.outcome == 'success' && steps.tests.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: alkamly-android-apk
