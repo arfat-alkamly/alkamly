@@ -88,6 +88,15 @@ abstract class BaseDao<T> {
     return fromMap(maps.first);
   }
 
+  /// Get all records belonging to a business.
+  /// Includes soft-deleted rows so exports preserve the complete business history.
+  Future<List<T>> getByBusinessId(int businessId) async {
+    return getAll(
+      where: 'business_id = ?',
+      whereArgs: [businessId],
+    );
+  }
+
   /// Get all records
   Future<List<T>> getAll({
     String? where,
