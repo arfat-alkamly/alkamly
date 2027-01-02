@@ -242,7 +242,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             // Customer info (read-only)
-            if (_transaction!.customerName != null) ...[
+            if (_transaction!.customerId > 0) ...[
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -259,7 +259,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
                               style: theme.textTheme.bodySmall,
                             ),
                             Text(
-                              _transaction!.customerName!,
+                              'Customer #${_transaction!.customerId}',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -309,7 +309,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
               controller: _amountController,
               decoration: const InputDecoration(
                 labelText: 'Amount *',
-                prefixText: CurrencyUtils.rupeeSymbol + ' ',
+                prefixText: CurrencyUtils.currencySymbol + ' ',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -329,7 +329,7 @@ class _EditTransactionScreenState extends ConsumerState<EditTransactionScreen> {
                 ),
                 child: Text(
                   _selectedDate != null
-                      ? app_date.AppDateUtils.formatDate(
+                      ? app_date.AppDateUtils.formatTimestamp(
                           _selectedDate!.millisecondsSinceEpoch ~/ 1000,
                         )
                       : 'Select date',
