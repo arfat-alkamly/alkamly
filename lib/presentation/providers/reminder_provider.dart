@@ -244,21 +244,21 @@ class ReminderNotifier extends StateNotifier<ReminderState> {
   /// Get pending reminders (from current state)
   List<Reminder> get pendingReminders {
     return state.reminders
-        .where((reminder) => !reminder.isSent && !reminder.isDeleted)
+        .where((reminder) => !reminder.isSent && !reminder.isCancelled)
         .toList();
   }
 
   /// Get sent reminders (from current state)
   List<Reminder> get sentReminders {
     return state.reminders
-        .where((reminder) => reminder.isSent && !reminder.isDeleted)
+        .where((reminder) => reminder.isSent && !reminder.isCancelled)
         .toList();
   }
 
   /// Get reminders by type
   List<Reminder> getRemindersByType(String reminderType) {
     return state.reminders
-        .where((reminder) => reminder.reminderType == reminderType)
+        .where((reminder) => reminder.title == reminderType)
         .toList();
   }
 
