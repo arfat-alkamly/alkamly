@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/currency_utils.dart';
+import '../../../domain/entities/reports.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
 import '../../providers/report_provider.dart';
 import '../../widgets/common/error_state.dart';
@@ -60,7 +61,7 @@ class _BalanceSheetReportScreenState
     );
   }
 
-  Widget _customerBalances(String title, List balances) {
+  Widget _customerBalances(String title, List<CustomerBalance> balances {
     if (balances.isEmpty) return const SizedBox.shrink();
     return Card(
       child: Padding(
