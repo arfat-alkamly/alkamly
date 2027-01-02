@@ -183,7 +183,7 @@ class ReportPdfGenerator {
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
         pw.Text('As of: ${AppDateUtils.formatTimestamp(date)}'),
-        pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
+        pw.Text('Generated: ${AppDateUtils.formatTimestamp(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
       ],
     );
   }
