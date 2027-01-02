@@ -12,12 +12,14 @@ import '../../data/repositories/expense_repository_impl.dart';
 import '../../data/repositories/item_repository_impl.dart';
 import '../../data/repositories/invoice_repository_impl.dart';
 import '../../data/repositories/reminder_repository_impl.dart';
+import '../../data/repositories/reports_repository_impl.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
 import '../../domain/repositories/customer_repository.dart';
 import '../../domain/repositories/expense_repository.dart';
 import '../../domain/repositories/item_repository.dart';
 import '../../domain/repositories/invoice_repository.dart';
 import '../../domain/repositories/reminder_repository.dart';
+import '../../domain/repositories/reports_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/usecases/customer/add_customer.dart';
 import '../../domain/usecases/customer/delete_customer.dart';
@@ -100,4 +102,14 @@ final getTransactionsUseCaseProvider = Provider<GetTransactions>((ref) {
 final getTransactionsByCustomerUseCaseProvider =
     Provider<GetTransactionsByCustomer>((ref) {
   return GetTransactionsByCustomer(ref.read(transactionRepositoryProvider));
+});
+
+final reportsRepositoryProvider = Provider<ReportsRepository>((ref) {
+  return ReportsRepositoryImpl(
+    customerDao: ref.read(customerDaoProvider),
+    transactionDao: ref.read(transactionDaoProvider),
+    invoiceDao: ref.read(invoiceDaoProvider),
+    expenseDao: ref.read(expenseDaoProvider),
+    itemDao: ref.read(itemDaoProvider),
+  );
 });
