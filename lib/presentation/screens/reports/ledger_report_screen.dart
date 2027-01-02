@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
 import '../../../domain/entities/customer.dart';
-import '../../../domain/usecases/reports/generate_ledger_report.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/report_provider.dart';
 import '../../widgets/common/loading_skeleton.dart';
@@ -96,13 +95,11 @@ class _LedgerReportScreenState extends ConsumerState<LedgerReportScreen> {
 
     setState(() => _isGenerating = true);
 
-    final params = LedgerReportParams(
+    await ref.read(reportProvider.notifier).generateLedgerReport(
       customerId: _selectedCustomer!.id!,
       startDate: _startDate.millisecondsSinceEpoch ~/ 1000,
       endDate: _endDate.millisecondsSinceEpoch ~/ 1000,
     );
-
-    await ref.read(reportProvider.notifier).generateLedgerReport(params);
 
     setState(() => _isGenerating = false);
   }
