@@ -8,6 +8,9 @@ class CurrencyUtils {
   // Private constructor
   CurrencyUtils._();
 
+  /// Current configured currency symbol (kept compile-time for const UI fields).
+  static const String currencySymbol = AppConstants.defaultCurrencySymbol;
+
   /// Format amount to currency string with symbol
   static String formatCurrency(
     double amount, {
