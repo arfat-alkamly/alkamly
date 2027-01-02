@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/di/injection.dart';
 import '../../domain/entities/customer.dart';
+import '../../domain/usecases/customer/get_customers.dart';
 
 /// Customer list state
 class CustomerListState {
@@ -31,7 +32,10 @@ class CustomerListState {
 class CustomerListNotifier extends StateNotifier<CustomerListState> {
   CustomerListNotifier(this._getCustomers) : super(const CustomerListState());
 
-  final dynamic _getCustomers;
+  final GetCustomers _getCustomers;
+
+  Future<void> loadAllCustomers({int? businessId}) =>
+      loadCustomers(businessId ?? 1);
 
   Future<void> loadCustomers(int businessId) async {
     state = state.copyWith(isLoading: true, error: null);
@@ -47,7 +51,7 @@ class CustomerListNotifier extends StateNotifier<CustomerListState> {
       },
       (customers) {
         state = state.copyWith(
-          customers: (customers as List).cast<Customer>(),
+          customers: customers,
           isLoading: false,
           error: null,
         );
@@ -68,3 +72,6 @@ final customerListProvider =
 
 /// Current business ID provider (hardcoded to 1 for MVP)
 final currentBusinessIdProvider = Provider<int>((ref) => 1);
+
+/// Backwards-compatible provider name used by existing screens.
+final customerProvider = customerListProvider;
