@@ -1,12 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/di/injection.dart';
 import '../../domain/entities/reports.dart';
-import '../../domain/usecases/reports/generate_ledger_report.dart';
-import '../../domain/usecases/reports/generate_daybook_report.dart';
-import '../../domain/usecases/reports/generate_profit_loss_report.dart';
-import '../../domain/usecases/reports/generate_balance_sheet.dart';
+import '../../domain/repositories/reports_repository.dart';
 
-/// Report state
 class ReportState {
   final LedgerReport? ledgerReport;
   final DaybookReport? daybookReport;
@@ -39,189 +36,106 @@ class ReportState {
     bool clearDaybook = false,
     bool clearProfitLoss = false,
     bool clearBalanceSheet = false,
+    bool clearType = false,
   }) {
     return ReportState(
-      ledgerReport: clearLedger ? null : (ledgerReport ?? this.ledgerReport),
-      daybookReport: clearDaybook ? null : (daybookReport ?? this.daybookReport),
-      profitLossReport: clearProfitLoss ? null : (profitLossReport ?? this.profitLossReport),
-      balanceSheetReport: clearBalanceSheet ? null : (balanceSheetReport ?? this.balanceSheetReport),
+      ledgerReport: clearLedger ? null : ledgerReport ?? this.ledgerReport,
+      daybookReport: clearDaybook ? null : daybookReport ?? this.daybookReport,
+      profitLossReport: clearProfitLoss ? null : profitLossReport ?? this.profitLossReport,
+      balanceSheetReport: clearBalanceSheet ? null : balanceSheetReport ?? this.balanceSheetReport,
       isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
-      currentReportType: currentReportType ?? this.currentReportType,
+      error: clearError ? null : error ?? this.error,
+      currentReportType: clearType ? null : currentReportType ?? this.currentReportType,
     );
   }
 }
 
-/// Report provider
 class ReportNotifier extends StateNotifier<ReportState> {
-  final GenerateLedgerReport _generateLedgerReportUseCase;
-  final GenerateDaybookReport _generateDaybookReportUseCase;
-  final GenerateProfitLossReport _generateProfitLossReportUseCase;
-  final GenerateBalanceSheet _generateBalanceSheetReportUseCase;
+  ReportNotifier(this._repository) : super(const ReportState());
 
-  ReportNotifier({
-    required GenerateLedgerReport generateLedgerReportUseCase,
-    required GenerateDaybookReport generateDaybookReportUseCase,
-    required GenerateProfitLossReport generateProfitLossReportUseCase,
-    required GenerateBalanceSheet generateBalanceSheetReportUseCase,
-  })  : _generateLedgerReportUseCase = generateLedgerReportUseCase,
-        _generateDaybookReportUseCase = generateDaybookReportUseCase,
-        _generateProfitLossReportUseCase = generateProfitLossReportUseCase,
-        _generateBalanceSheetReportUseCase = generateBalanceSheetReportUseCase,
-        super(const ReportState());
+  final ReportsRepository _repository;
 
-  /// Generate ledger report
   Future<void> generateLedgerReport({
     required int customerId,
     required int startDate,
     required int endDate,
   }) async {
-    state = state.copyWith(
-      isLoading: true,
-      clearError: true,
-      currentReportType: 'LEDGER',
-    );
-
-    final result = await _generateLedgerReportUseCase(
+    state = state.copyWith(isLoading: true, clearError: true, currentReportType: 'LEDGER');
+    final result = await _repository.generateLedgerReport(
       customerId: customerId,
       startDate: startDate,
       endDate: endDate,
     );
-
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (report) => state = state.copyWith(
-        isLoading: false,
-        ledgerReport: report,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (report) => state = state.copyWith(isLoading: false, ledgerReport: report),
     );
   }
 
-  /// Generate daybook report
   Future<void> generateDaybookReport({
     required int businessId,
     required int startDate,
     required int endDate,
   }) async {
-    state = state.copyWith(
-      isLoading: true,
-      clearError: true,
-      currentReportType: 'DAYBOOK',
-    );
-
-    final result = await _generateDaybookReportUseCase(
+    state = state.copyWith(isLoading: true, clearError: true, currentReportType: 'DAYBOOK');
+    // The domain daybook contract is a single business date; use the selected end date.
+    final result = await _repository.generateDaybookReport(
       businessId: businessId,
-      date: startDate,
+      date: endDate,
     );
-
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (report) => state = state.copyWith(
-        isLoading: false,
-        daybookReport: report,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (report) => state = state.copyWith(isLoading: false, daybookReport: report),
     );
   }
 
-  /// Generate profit & loss report
   Future<void> generateProfitLossReport({
     required int businessId,
     required int startDate,
     required int endDate,
   }) async {
-    state = state.copyWith(
-      isLoading: true,
-      clearError: true,
-      currentReportType: 'PROFIT_LOSS',
-    );
-
-    final result = await _generateProfitLossReportUseCase(
+    state = state.copyWith(isLoading: true, clearError: true, currentReportType: 'PROFIT_LOSS');
+    final result = await _repository.generateProfitLossReport(
       businessId: businessId,
       startDate: startDate,
       endDate: endDate,
     );
-
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (report) => state = state.copyWith(
-        isLoading: false,
-        profitLossReport: report,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (report) => state = state.copyWith(isLoading: false, profitLossReport: report),
     );
   }
 
-  /// Generate balance sheet report
   Future<void> generateBalanceSheetReport({
     required int businessId,
     required int asOfDate,
   }) async {
-    state = state.copyWith(
-      isLoading: true,
-      clearError: true,
-      currentReportType: 'BALANCE_SHEET',
-    );
-
-    final result = await _generateBalanceSheetReportUseCase(
+    state = state.copyWith(isLoading: true, clearError: true, currentReportType: 'BALANCE_SHEET');
+    final result = await _repository.generateBalanceSheet(
       businessId: businessId,
       asOfDate: asOfDate,
     );
-
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (report) => state = state.copyWith(
-        isLoading: false,
-        balanceSheetReport: report,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (report) => state = state.copyWith(isLoading: false, balanceSheetReport: report),
     );
   }
 
-  /// Clear all reports
-  void clearAllReports() {
-    state = state.copyWith(
-      clearLedger: true,
-      clearDaybook: true,
-      clearProfitLoss: true,
-      clearBalanceSheet: true,
-      currentReportType: null,
-    );
-  }
+  void clearAllReports() => state = state.copyWith(
+    clearLedger: true,
+    clearDaybook: true,
+    clearProfitLoss: true,
+    clearBalanceSheet: true,
+    clearType: true,
+  );
 
-  /// Clear specific report
-  void clearLedgerReport() {
-    state = state.copyWith(clearLedger: true);
-  }
-
-  void clearDaybookReport() {
-    state = state.copyWith(clearDaybook: true);
-  }
-
-  void clearProfitLossReport() {
-    state = state.copyWith(clearProfitLoss: true);
-  }
-
-  void clearBalanceSheetReport() {
-    state = state.copyWith(clearBalanceSheet: true);
-  }
-
-  /// Clear error
-  void clearError() {
-    state = state.copyWith(clearError: true);
-  }
+  void clearLedgerReport() => state = state.copyWith(clearLedger: true);
+  void clearDaybookReport() => state = state.copyWith(clearDaybook: true);
+  void clearProfitLossReport() => state = state.copyWith(clearProfitLoss: true);
+  void clearBalanceSheetReport() => state = state.copyWith(clearBalanceSheet: true);
+  void clearError() => state = state.copyWith(clearError: true);
 }
 
-// Provider instance (to be configured with dependency injection)
 final reportProvider = StateNotifierProvider<ReportNotifier, ReportState>((ref) {
-  throw UnimplementedError('reportProvider must be overridden with proper dependencies');
+  return ReportNotifier(ref.read(reportsRepositoryProvider));
 });
