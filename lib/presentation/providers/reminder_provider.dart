@@ -1,16 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/di/injection.dart';
 import '../../domain/entities/reminder.dart';
-import '../../domain/usecases/reminder/add_reminder_usecase.dart';
-import '../../domain/usecases/reminder/get_reminder_by_id_usecase.dart';
-import '../../domain/usecases/reminder/get_reminders_by_customer_usecase.dart';
-import '../../domain/usecases/reminder/get_pending_reminders_usecase.dart';
-import '../../domain/usecases/reminder/get_all_reminders_usecase.dart';
-import '../../domain/usecases/reminder/update_reminder_usecase.dart';
-import '../../domain/usecases/reminder/delete_reminder_usecase.dart';
-import '../../domain/usecases/reminder/mark_reminder_sent_usecase.dart';
+import '../../domain/repositories/reminder_repository.dart';
 
-/// Reminder state
 class ReminderState {
   final List<Reminder> reminders;
   final Reminder? selectedReminder;
@@ -36,258 +29,141 @@ class ReminderState {
       reminders: reminders ?? this.reminders,
       selectedReminder: clearSelected ? null : (selectedReminder ?? this.selectedReminder),
       isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
+      error: clearError ? null : error ?? this.error,
     );
   }
 }
 
-/// Reminder provider
 class ReminderNotifier extends StateNotifier<ReminderState> {
-  final AddReminderUseCase _addReminderUseCase;
-  final GetReminderByIdUseCase _getReminderByIdUseCase;
-  final GetRemindersByCustomerUseCase _getRemindersByCustomerUseCase;
-  final GetPendingRemindersUseCase _getPendingRemindersUseCase;
-  final GetAllRemindersUseCase _getAllRemindersUseCase;
-  final UpdateReminderUseCase _updateReminderUseCase;
-  final DeleteReminderUseCase _deleteReminderUseCase;
-  final MarkReminderSentUseCase _markReminderSentUseCase;
+  ReminderNotifier(this._repository) : super(const ReminderState());
 
-  ReminderNotifier({
-    required AddReminderUseCase addReminderUseCase,
-    required GetReminderByIdUseCase getReminderByIdUseCase,
-    required GetRemindersByCustomerUseCase getRemindersByCustomerUseCase,
-    required GetPendingRemindersUseCase getPendingRemindersUseCase,
-    required GetAllRemindersUseCase getAllRemindersUseCase,
-    required UpdateReminderUseCase updateReminderUseCase,
-    required DeleteReminderUseCase deleteReminderUseCase,
-    required MarkReminderSentUseCase markReminderSentUseCase,
-  })  : _addReminderUseCase = addReminderUseCase,
-        _getReminderByIdUseCase = getReminderByIdUseCase,
-        _getRemindersByCustomerUseCase = getRemindersByCustomerUseCase,
-        _getPendingRemindersUseCase = getPendingRemindersUseCase,
-        _getAllRemindersUseCase = getAllRemindersUseCase,
-        _updateReminderUseCase = updateReminderUseCase,
-        _deleteReminderUseCase = deleteReminderUseCase,
-        _markReminderSentUseCase = markReminderSentUseCase,
-        super(const ReminderState());
+  final ReminderRepository _repository;
 
-  /// Load all reminders
   Future<void> loadAllReminders({int? businessId}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getAllRemindersUseCase(businessId ?? 1);
-
+    final result = await _repository.getReminders(businessId ?? 1);
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (reminders) => state = state.copyWith(
-        isLoading: false,
-        reminders: reminders,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (reminders) => state = state.copyWith(isLoading: false, reminders: reminders),
     );
   }
 
-  /// Load reminder by ID
   Future<void> loadReminderById(int reminderId) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getReminderByIdUseCase(reminderId);
-
+    final result = await _repository.getReminderById(reminderId);
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (reminder) => state = state.copyWith(
-        isLoading: false,
-        selectedReminder: reminder,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (reminder) => state = state.copyWith(isLoading: false, selectedReminder: reminder),
     );
   }
 
-  /// Load reminders for a specific customer
-  Future<void> loadCustomerReminders(int customerId) async {
+  Future<void> loadCustomerReminders(int customerId, {int businessId = 1}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getRemindersByCustomerUseCase(customerId);
-
+    final result = await _repository.getRemindersByCustomer(
+      businessId: businessId,
+      customerId: customerId,
+    );
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (reminders) => state = state.copyWith(
-        isLoading: false,
-        reminders: reminders,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (reminders) => state = state.copyWith(isLoading: false, reminders: reminders),
     );
   }
 
-  /// Load pending reminders
   Future<void> loadPendingReminders({int? businessId}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getPendingRemindersUseCase(businessId ?? 1);
-
+    final result = await _repository.getPendingReminders(businessId ?? 1);
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (reminders) => state = state.copyWith(
-        isLoading: false,
-        reminders: reminders,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (reminders) => state = state.copyWith(isLoading: false, reminders: reminders),
     );
   }
 
-  /// Add new reminder
   Future<bool> addReminder(Reminder reminder) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _addReminderUseCase(reminder);
-
+    final result = await _repository.createReminder(reminder);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
-      (reminderId) {
-        // Reload reminders
+      (_) {
         loadAllReminders(businessId: reminder.businessId);
         return true;
       },
     );
   }
 
-  /// Update reminder
   Future<bool> updateReminder(Reminder reminder) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _updateReminderUseCase(reminder);
-
+    final result = await _repository.updateReminder(reminder);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload reminders
         loadAllReminders(businessId: reminder.businessId);
         return true;
       },
     );
   }
 
-  /// Delete reminder
   Future<bool> deleteReminder(int reminderId, int businessId) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _deleteReminderUseCase(reminderId);
-
+    final result = await _repository.deleteReminder(reminderId);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload reminders
         loadAllReminders(businessId: businessId);
         return true;
       },
     );
   }
 
-  /// Mark reminder as sent
   Future<bool> markReminderSent(int reminderId, int businessId) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _markReminderSentUseCase(reminderId);
-
+    final result = await _repository.markAsSent(reminderId);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload reminders
         loadAllReminders(businessId: businessId);
         return true;
       },
     );
   }
 
-  /// Clear error
-  void clearError() {
-    state = state.copyWith(clearError: true);
-  }
+  void clearError() => state = state.copyWith(clearError: true);
+  void clearSelectedReminder() => state = state.copyWith(clearSelected: true);
 
-  /// Clear selected reminder
-  void clearSelectedReminder() {
-    state = state.copyWith(clearSelected: true);
-  }
+  List<Reminder> get pendingReminders =>
+      state.reminders.where((reminder) => reminder.isPending).toList();
 
-  /// Get pending reminders (from current state)
-  List<Reminder> get pendingReminders {
-    return state.reminders
-        .where((reminder) => !reminder.isSent && !reminder.isCancelled)
-        .toList();
-  }
+  List<Reminder> get sentReminders =>
+      state.reminders.where((reminder) => reminder.isSent).toList();
 
-  /// Get sent reminders (from current state)
-  List<Reminder> get sentReminders {
-    return state.reminders
-        .where((reminder) => reminder.isSent && !reminder.isCancelled)
-        .toList();
-  }
+  List<Reminder> getRemindersByType(String reminderType) =>
+      state.reminders.where((reminder) => reminder.title == reminderType).toList();
 
-  /// Get reminders by type
-  List<Reminder> getRemindersByType(String reminderType) {
-    return state.reminders
-        .where((reminder) => reminder.title == reminderType)
-        .toList();
-  }
-
-  /// Get payment reminders
   List<Reminder> get paymentReminders => getRemindersByType('PAYMENT');
-
-  /// Get follow-up reminders
   List<Reminder> get followUpReminders => getRemindersByType('FOLLOW_UP');
-
-  /// Get custom reminders
   List<Reminder> get customReminders => getRemindersByType('CUSTOM');
 
-  /// Get upcoming reminders (reminder date in future)
   List<Reminder> get upcomingReminders {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    return pendingReminders
-        .where((reminder) => reminder.reminderDate > now)
-        .toList();
+    return pendingReminders.where((reminder) => reminder.reminderDate > now).toList();
   }
 
-  /// Get overdue reminders (reminder date in past)
   List<Reminder> get overdueReminders {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    return pendingReminders
-        .where((reminder) => reminder.reminderDate <= now)
-        .toList();
+    return pendingReminders.where((reminder) => reminder.reminderDate <= now).toList();
   }
 
-  /// Get reminders sorted by date (earliest first)
   List<Reminder> get remindersSortedByDate {
     final reminders = List<Reminder>.from(state.reminders);
     reminders.sort((a, b) => a.reminderDate.compareTo(b.reminderDate));
@@ -295,7 +171,6 @@ class ReminderNotifier extends StateNotifier<ReminderState> {
   }
 }
 
-// Provider instance (to be configured with dependency injection)
 final reminderProvider = StateNotifierProvider<ReminderNotifier, ReminderState>((ref) {
-  throw UnimplementedError('reminderProvider must be overridden with proper dependencies');
+  return ReminderNotifier(ref.read(reminderRepositoryProvider));
 });
