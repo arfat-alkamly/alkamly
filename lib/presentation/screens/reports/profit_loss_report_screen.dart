@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/currency_utils.dart';
 import '../../../core/utils/date_utils.dart' as app_date;
-import '../../../domain/usecases/reports/generate_profit_loss_report.dart';
 import '../../providers/report_provider.dart';
 import '../../widgets/common/loading_skeleton.dart';
 import '../../widgets/common/error_state.dart';
@@ -62,13 +61,11 @@ class _ProfitLossReportScreenState extends ConsumerState<ProfitLossReportScreen>
   Future<void> _generateReport() async {
     setState(() => _isGenerating = true);
 
-    final params = ProfitLossReportParams(
+    await ref.read(reportProvider.notifier).generateProfitLossReport(
+      businessId: 1,
       startDate: _startDate.millisecondsSinceEpoch ~/ 1000,
       endDate: _endDate.millisecondsSinceEpoch ~/ 1000,
-      businessId: 1, // TODO: Get from BusinessProvider
     );
-
-    await ref.read(reportProvider.notifier).generateProfitLossReport(params);
 
     setState(() => _isGenerating = false);
   }
