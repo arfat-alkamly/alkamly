@@ -1,15 +1,6 @@
 name: Android APK Preview
 
 on:
-  push:
-    branches:
-      - feat/alkamly-customization
-    paths:
-      - 'lib/**'
-      - 'android/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/android-apk-preview.yml'
   workflow_dispatch:
 
 permissions:
