@@ -172,7 +172,7 @@ class ReportPdfGenerator {
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
         pw.Text('Date: ${AppDateUtils.formatTimestamp(date)}'),
-        pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
+        pw.Text('Generated: ${AppDateUtils.formatTimestamp(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
       ],
     );
   }
@@ -182,7 +182,7 @@ class ReportPdfGenerator {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
-        pw.Text('As of: ${AppDateUtils.formatDate(date)}'),
+        pw.Text('As of: ${AppDateUtils.formatTimestamp(date)}'),
         pw.Text('Generated: ${AppDateUtils.formatDate(DateTime.now().millisecondsSinceEpoch ~/ 1000)}'),
       ],
     );
@@ -274,7 +274,7 @@ class ReportPdfGenerator {
           final isCredit = txn.transactionType == 'CREDIT';
           return pw.TableRow(
             children: [
-              _buildCell(AppDateUtils.formatTime(txn.createdAt)),
+              _buildCell(AppDateUtils.formatTime(AppDateUtils.timestampToDateTime(txn.createdAt))),
               _buildCell('Customer ${txn.customerId}'), // TODO: Add customer name
               _buildCell(isCredit ? 'Credit' : 'Debit'),
               _buildCell(isCredit ? CurrencyUtils.formatCurrency(txn.amount) : '-', align: pw.TextAlign.right),
