@@ -14,6 +14,9 @@ class GetCustomers {
     int? limit,
     int? offset,
   }) async {
+    if (businessId <= 0) {
+      return const Left(ValidationFailure(message: 'Invalid business ID'));
+    }
     return await repository.getCustomers(
       businessId: businessId,
       limit: limit,
