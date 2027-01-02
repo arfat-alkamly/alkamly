@@ -144,7 +144,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               controller: amountController,
               decoration: const InputDecoration(
                 labelText: 'Payment Amount',
-                prefixText: CurrencyUtils.rupeeSymbol + ' ',
+                prefixText: CurrencyUtils.currencySymbol + ' ',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -190,7 +190,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         dueDate: _invoice!.dueDate,
         subtotal: _invoice!.subtotal,
         taxAmount: _invoice!.taxAmount,
-        discount: _invoice!.discount,
+        discountPercentage: _invoice!.discountPercentage,
+        discountAmount: _invoice!.discountAmount,
         totalAmount: _invoice!.totalAmount,
         paidAmount: newPaidAmount,
         paymentStatus: newStatus,
@@ -290,7 +291,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     }
 
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final isOverdue = _invoice!.paymentStatus != 'PAID' && _invoice!.dueDate < now;
+    final isOverdue = _invoice!.status != 'PAID' && _invoice!.dueDate < now;
 
     return Scaffold(
       appBar: AppBar(
@@ -376,7 +377,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           const SizedBox(height: 80), // Space for FAB
         ],
       ),
-      floatingActionButton: _invoice!.paymentStatus != 'PAID'
+      floatingActionButton: _invoice!.status != 'PAID'
           ? FloatingActionButton.extended(
               onPressed: _recordPayment,
               icon: const Icon(Icons.payment),
@@ -391,7 +392,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     String statusText;
     IconData statusIcon;
 
-    switch (_invoice!.paymentStatus) {
+    switch (_invoice!.status) {
       case 'PAID':
         statusColor = Colors.green;
         statusText = 'Paid';
@@ -436,7 +437,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                         ),
                   ),
                   const SizedBox(height: 4),
-                  if (_invoice!.paymentStatus != 'PAID')
+                  if (_invoice!.status != 'PAID')
                     Text(
                       'Balance: ${CurrencyUtils.formatCurrency(_invoice!.totalAmount - _invoice!.paidAmount)}',
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -487,7 +488,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   onPressed: () {
                     Navigator.pushNamed(
                       context,
-                      Routes.customerDetails,
+                      Routes.customerDetail,
                       arguments: {'customerId': _customer!.id},
                     );
                   },
@@ -576,15 +577,15 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             _buildDetailRow('Invoice Number:', _invoice!.invoiceNumber),
             _buildDetailRow(
               'Invoice Date:',
-              app_date.AppDateUtils.formatDate(_invoice!.invoiceDate),
+              app_date.AppDateUtils.formatTimestamp(_invoice!.invoiceDate),
             ),
             _buildDetailRow(
               'Due Date:',
-              app_date.AppDateUtils.formatDate(_invoice!.dueDate),
+              _invoice!.dueDate == null ? '—' : app_date.AppDateUtils.formatTimestamp(_invoice!.dueDate!),
             ),
             _buildDetailRow(
               'Payment Status:',
-              _formatPaymentStatus(_invoice!.paymentStatus),
+              _formatPaymentStatus(_invoice!.status),
             ),
           ],
         ),
@@ -630,8 +631,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
           children: [
             _buildTotalRow('Subtotal:', _invoice!.subtotal),
             _buildTotalRow('Tax:', _invoice!.taxAmount),
-            if (_invoice!.discount > 0)
-              _buildTotalRow('Discount:', _invoice!.discount, isNegative: true),
+            if (_invoice!.discountAmount > 0)
+              _buildTotalRow('Discount:', _invoice!.discountAmount, isNegative: true),
             const Divider(),
             _buildTotalRow(
               'Total:',
