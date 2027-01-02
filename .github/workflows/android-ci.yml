@@ -45,12 +45,29 @@ jobs:
 
       - name: Analyze Dart sources
         id: analyze
-        continue-on-error: true
-        run: flutter analyze --no-pub
+        run: |
+          ANALYZE_LOG="$RUNNER_TEMP/flutter-analyze.log"
+          set +e
+          flutter analyze --no-pub > "$ANALYZE_LOG" 2>&1
+          ANALYZE_STATUS=$?
+          set -e
+          cat "$ANALYZE_LOG"
+          if ! grep -q "Analyzing " "$ANALYZE_LOG"; then
+            echo "Dart analyzer did not complete."
+            exit 1
+          fi
+          if grep -q " error • " "$ANALYZE_LOG"; then
+            echo "Dart analyzer reported errors."
+            exit 1
+          fi
+          if [ "$ANALYZE_STATUS" -ne 0 ]; then
+            echo "Analyzer reported warnings or informational lints only; no Dart errors were found."
+          fi
+          echo "Dart analyzer completed with zero errors."
 
       - name: Run Flutter tests
         id: tests
-        if: steps.dependencies.outcome == 'success'
+        if: always() && steps.dependencies.outcome == 'success'
         run: flutter test --no-pub
 
       - name: Configure Android SDK paths
