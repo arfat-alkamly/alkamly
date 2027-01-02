@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/di/injection.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/repositories/transaction_repository.dart';
+import '../../domain/usecases/transaction/get_transactions.dart';
 
 /// Transaction list state
 class TransactionListState {
@@ -29,9 +31,11 @@ class TransactionListState {
 
 /// Transaction list provider
 class TransactionListNotifier extends StateNotifier<TransactionListState> {
-  TransactionListNotifier(this._getTransactions) : super(const TransactionListState());
+  TransactionListNotifier(this._getTransactions, this._repository)
+      : super(const TransactionListState());
 
-  final dynamic _getTransactions;
+  final GetTransactions _getTransactions;
+  final TransactionRepository _repository;
 
   Future<void> loadTransactions(int businessId) async {
     state = state.copyWith(isLoading: true, error: null);
@@ -47,12 +51,34 @@ class TransactionListNotifier extends StateNotifier<TransactionListState> {
       },
       (transactions) {
         state = state.copyWith(
-          transactions: (transactions as List).cast<Transaction>(),
+          transactions: transactions,
           isLoading: false,
           error: null,
         );
       },
     );
+  }
+
+  Future<bool> updateTransaction(Transaction transaction) async {
+    final result = await _repository.updateTransaction(transaction);
+    return result.fold((failure) {
+      state = state.copyWith(error: failure.message);
+      return false;
+    }, (_) {
+      loadTransactions(transaction.businessId);
+      return true;
+    });
+  }
+
+  Future<bool> deleteTransaction(int id, int businessId) async {
+    final result = await _repository.deleteTransaction(id);
+    return result.fold((failure) {
+      state = state.copyWith(error: failure.message);
+      return false;
+    }, (_) {
+      loadTransactions(businessId);
+      return true;
+    });
   }
 
   void clearError() {
@@ -63,5 +89,9 @@ class TransactionListNotifier extends StateNotifier<TransactionListState> {
 final transactionListProvider =
     StateNotifierProvider<TransactionListNotifier, TransactionListState>((ref) {
   final getTransactions = ref.read(getTransactionsUseCaseProvider);
-  return TransactionListNotifier(getTransactions);
+  final repository = ref.read(transactionRepositoryProvider);
+  return TransactionListNotifier(getTransactions, repository);
 });
+
+/// Backwards-compatible provider name used by transaction screens.
+final transactionProvider = transactionListProvider;
