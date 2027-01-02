@@ -790,7 +790,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               suffixIcon: Icon(Icons.calendar_today),
             ),
             child: Text(
-              app_date.AppDateUtils.formatDate(
+              app_date.AppDateUtils.formatTimestamp(
                 _invoiceDate.millisecondsSinceEpoch ~/ 1000,
               ),
             ),
@@ -808,7 +808,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               suffixIcon: Icon(Icons.calendar_today),
             ),
             child: Text(
-              app_date.AppDateUtils.formatDate(
+              app_date.AppDateUtils.formatTimestamp(
                 _dueDate.millisecondsSinceEpoch ~/ 1000,
               ),
             ),
