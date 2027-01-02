@@ -269,7 +269,7 @@ class _ExpenseCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          app_date.AppDateUtils.formatDate(expense.expenseDate),
+                          app_date.AppDateUtils.formatTimestamp(expense.expenseDate),
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
