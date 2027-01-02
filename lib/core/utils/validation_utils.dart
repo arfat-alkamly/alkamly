@@ -44,6 +44,9 @@ class ValidationUtils {
     return regex.hasMatch(pan!);
   }
 
+  /// Form-field validator for monetary amounts.
+  static String? validateAmount(String? value) => validateAmountField(value);
+
   /// Validate amount
   static bool isValidAmount(String? amount) {
     if (isEmpty(amount)) return false;
