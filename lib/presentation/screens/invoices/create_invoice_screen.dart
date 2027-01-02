@@ -147,10 +147,11 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
       dueDate: dueDate,
       subtotal: subtotal,
       taxAmount: taxAmount,
-      discount: 0,
+      discountPercentage: 0,
+      discountAmount: 0,
       totalAmount: total,
       paidAmount: _paymentStatus == 'PAID' ? total : 0,
-      paymentStatus: _paymentStatus,
+      status: _paymentStatus == 'PENDING' ? 'UNPAID' : _paymentStatus,
       notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
       createdAt: now,
       updatedAt: now,
@@ -662,9 +663,9 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
                           color: Theme.of(context).primaryColor,
                         ),
                   ),
-                  if (item.gstRate != null)
+                  if (item.taxRate != null)
                     Text(
-                      'GST: ${item.gstRate}%',
+                      'GST: ${item.taxRate}%',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                 ],
@@ -700,7 +701,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               controller: priceController,
               decoration: const InputDecoration(
                 labelText: 'Unit Price',
-                prefixText: CurrencyUtils.rupeeSymbol + ' ',
+                prefixText: CurrencyUtils.currencySymbol + ' ',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -718,7 +719,7 @@ class _CreateInvoiceScreenState extends ConsumerState<CreateInvoiceScreen> {
               final unitPrice = double.tryParse(priceController.text) ?? item.salePrice;
 
               final subtotal = quantity * unitPrice;
-              final taxRate = item.gstRate ?? 0;
+              final taxRate = item.taxRate ?? 0;
               final taxAmount = subtotal * (taxRate / 100);
               final total = subtotal + taxAmount;
 
