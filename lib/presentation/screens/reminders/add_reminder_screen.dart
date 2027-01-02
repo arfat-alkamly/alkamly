@@ -68,7 +68,7 @@ class _AddReminderScreenState extends ConsumerState<AddReminderScreen> {
   void _loadReminderData() {
     final reminder = widget.reminder!;
     _messageController.text = reminder.message ?? '';
-    _reminderType = reminder.reminderType;
+    _reminderType = reminder.title;
     _reminderDate = DateTime.fromMillisecondsSinceEpoch(reminder.reminderDate * 1000);
 
     // Load customer
@@ -127,11 +127,12 @@ class _AddReminderScreenState extends ConsumerState<AddReminderScreen> {
       id: _isEditMode ? widget.reminder!.id : null,
       businessId: businessId,
       customerId: _selectedCustomer!.id!,
-      customerName: _selectedCustomer!.name,
-      reminderType: _reminderType,
+      title: _reminderType,
+      amount: _reminderType == 'PAYMENT' ? _selectedCustomer!.currentBalance.abs() : 0.0,
+      channel: 'NOTIFICATION',
       reminderDate: reminderDate,
       message: _messageController.text.trim().isEmpty ? null : _messageController.text.trim(),
-      isSent: _isEditMode ? widget.reminder!.isSent : false,
+      status: _isEditMode ? widget.reminder!.status : 'PENDING',
       createdAt: _isEditMode ? widget.reminder!.createdAt : now,
       updatedAt: now,
     );
