@@ -310,7 +310,7 @@ class _AddReminderScreenState extends ConsumerState<AddReminderScreen> {
                           suffixIcon: Icon(Icons.arrow_drop_down),
                         ),
                         child: Text(
-                          app_date.AppDateUtils.formatDate(
+                          app_date.AppDateUtils.formatTimestamp(
                             _reminderDate.millisecondsSinceEpoch ~/ 1000,
                           ),
                         ),
