@@ -9,7 +9,7 @@ void main() {
       expect(settings.language, 'ar');
       expect(settings.theme, 'system');
       expect(settings.dateFormat, 'dd/MM/yyyy');
-      expect(settings.currencyFormat, 'INR');
+      expect(settings.currencyFormat, 'YER');
       expect(settings.autoBackupEnabled, false);
       expect(settings.autoBackupIntervalDays, 7);
       expect(settings.lastBackupPath, null);
