@@ -1,15 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/di/injection.dart';
 import '../../domain/entities/invoice.dart';
-import '../../domain/usecases/invoice/add_invoice_usecase.dart';
-import '../../domain/usecases/invoice/get_invoice_by_id_usecase.dart';
-import '../../domain/usecases/invoice/get_invoices_by_customer_usecase.dart';
-import '../../domain/usecases/invoice/get_all_invoices_usecase.dart';
-import '../../domain/usecases/invoice/update_invoice_usecase.dart';
-import '../../domain/usecases/invoice/delete_invoice_usecase.dart';
-import '../../domain/usecases/invoice/update_invoice_payment_status_usecase.dart';
+import '../../domain/entities/invoice_item.dart';
+import '../../domain/repositories/invoice_repository.dart';
 
-/// Invoice state
 class InvoiceState {
   final List<Invoice> invoices;
   final Invoice? selectedInvoice;
@@ -35,258 +30,169 @@ class InvoiceState {
       invoices: invoices ?? this.invoices,
       selectedInvoice: clearSelected ? null : (selectedInvoice ?? this.selectedInvoice),
       isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
+      error: clearError ? null : error ?? this.error,
     );
   }
 }
 
-/// Invoice provider
 class InvoiceNotifier extends StateNotifier<InvoiceState> {
-  final AddInvoiceUseCase _addInvoiceUseCase;
-  final GetInvoiceByIdUseCase _getInvoiceByIdUseCase;
-  final GetInvoicesByCustomerUseCase _getInvoicesByCustomerUseCase;
-  final GetAllInvoicesUseCase _getAllInvoicesUseCase;
-  final UpdateInvoiceUseCase _updateInvoiceUseCase;
-  final DeleteInvoiceUseCase _deleteInvoiceUseCase;
-  final UpdateInvoicePaymentStatusUseCase _updatePaymentStatusUseCase;
+  InvoiceNotifier(this._repository) : super(const InvoiceState());
 
-  InvoiceNotifier({
-    required AddInvoiceUseCase addInvoiceUseCase,
-    required GetInvoiceByIdUseCase getInvoiceByIdUseCase,
-    required GetInvoicesByCustomerUseCase getInvoicesByCustomerUseCase,
-    required GetAllInvoicesUseCase getAllInvoicesUseCase,
-    required UpdateInvoiceUseCase updateInvoiceUseCase,
-    required DeleteInvoiceUseCase deleteInvoiceUseCase,
-    required UpdateInvoicePaymentStatusUseCase updatePaymentStatusUseCase,
-  })  : _addInvoiceUseCase = addInvoiceUseCase,
-        _getInvoiceByIdUseCase = getInvoiceByIdUseCase,
-        _getInvoicesByCustomerUseCase = getInvoicesByCustomerUseCase,
-        _getAllInvoicesUseCase = getAllInvoicesUseCase,
-        _updateInvoiceUseCase = updateInvoiceUseCase,
-        _deleteInvoiceUseCase = deleteInvoiceUseCase,
-        _updatePaymentStatusUseCase = updatePaymentStatusUseCase,
-        super(const InvoiceState());
+  final InvoiceRepository _repository;
 
-  /// Load all invoices
   Future<void> loadAllInvoices({int? businessId}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getAllInvoicesUseCase(businessId ?? 1);
-
+    final result = await _repository.getInvoices(businessId ?? 1);
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (invoices) => state = state.copyWith(
-        isLoading: false,
-        invoices: invoices,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (invoices) => state = state.copyWith(isLoading: false, invoices: invoices),
     );
   }
 
-  /// Load invoices for a specific customer
-  Future<void> loadCustomerInvoices(int customerId) async {
+  Future<void> loadCustomerInvoices(int customerId, {int businessId = 1}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getInvoicesByCustomerUseCase(customerId);
-
+    final result = await _repository.getInvoicesByCustomer(
+      businessId: businessId,
+      customerId: customerId,
+    );
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (invoices) => state = state.copyWith(
-        isLoading: false,
-        invoices: invoices,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (invoices) => state = state.copyWith(isLoading: false, invoices: invoices),
     );
   }
 
-  /// Load invoice by ID
   Future<void> loadInvoiceById(int invoiceId) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _getInvoiceByIdUseCase(invoiceId);
-
+    final result = await _repository.getInvoiceById(invoiceId);
     result.fold(
-      (failure) => state = state.copyWith(
-        isLoading: false,
-        error: failure.message,
-      ),
-      (invoice) => state = state.copyWith(
-        isLoading: false,
-        selectedInvoice: invoice,
-      ),
+      (failure) => state = state.copyWith(isLoading: false, error: failure.message),
+      (invoice) => state = state.copyWith(isLoading: false, selectedInvoice: invoice),
     );
   }
 
-  /// Add new invoice
-  Future<bool> addInvoice(Invoice invoice) async {
+  Future<bool> addInvoice(Invoice invoice, {List<InvoiceItem> items = const []}) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _addInvoiceUseCase(invoice);
-
+    final result = await _repository.createInvoice(invoice: invoice, items: items);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
-        return false;
-      },
-      (invoiceId) {
-        // Reload invoices
-        loadAllInvoices(businessId: invoice.businessId);
-        return true;
-      },
-    );
-  }
-
-  /// Update invoice
-  Future<bool> updateInvoice(Invoice invoice) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _updateInvoiceUseCase(invoice);
-
-    return result.fold(
-      (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload invoices
         loadAllInvoices(businessId: invoice.businessId);
         return true;
       },
     );
   }
 
-  /// Delete invoice
+  Future<bool> updateInvoice(Invoice invoice) async {
+    if (invoice.id == null) {
+      state = state.copyWith(error: 'Invoice ID is required');
+      return false;
+    }
+    state = state.copyWith(isLoading: true, clearError: true);
+    final paymentResult = await _repository.updateInvoicePayment(
+      invoiceId: invoice.id!,
+      paidAmount: invoice.paidAmount,
+    );
+    final result = await paymentResult.fold(
+      (failure) async => Left(failure),
+      (_) => _repository.updateInvoiceStatus(
+        invoiceId: invoice.id!,
+        status: invoice.status,
+      ),
+    );
+    return result.fold(
+      (failure) {
+        state = state.copyWith(isLoading: false, error: failure.message);
+        return false;
+      },
+      (updated) {
+        state = state.copyWith(isLoading: false, selectedInvoice: updated);
+        loadAllInvoices(businessId: invoice.businessId);
+        return true;
+      },
+    );
+  }
+
   Future<bool> deleteInvoice(int invoiceId, int businessId) async {
     state = state.copyWith(isLoading: true, clearError: true);
-
-    final result = await _deleteInvoiceUseCase(invoiceId);
-
+    final result = await _repository.cancelInvoice(invoiceId);
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(isLoading: false, error: failure.message);
         return false;
       },
       (_) {
-        // Reload invoices
         loadAllInvoices(businessId: businessId);
         return true;
       },
     );
   }
 
-  /// Update payment status
   Future<bool> updatePaymentStatus({
     required int invoiceId,
     required String paymentStatus,
     int? paidDate,
     int? businessId,
   }) async {
-    state = state.copyWith(isLoading: true, clearError: true);
-
-    final params = UpdateInvoicePaymentStatusParams(
+    final invoice = state.selectedInvoice;
+    if (invoice == null || invoice.id != invoiceId) {
+      await loadInvoiceById(invoiceId);
+    }
+    final current = state.selectedInvoice;
+    if (current == null) return false;
+    final paidAmount = paymentStatus == 'PAID' ? current.totalAmount : current.paidAmount;
+    final paymentResult = await _repository.updateInvoicePayment(
       invoiceId: invoiceId,
-      paymentStatus: paymentStatus,
-      paidDate: paidDate,
+      paidAmount: paidAmount,
     );
-
-    final result = await _updatePaymentStatusUseCase(params);
-
+    final result = await paymentResult.fold(
+      (failure) async => Left(failure),
+      (_) => _repository.updateInvoiceStatus(
+        invoiceId: invoiceId,
+        status: paymentStatus == 'PENDING' ? 'UNPAID' : paymentStatus,
+      ),
+    );
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          error: failure.message,
-        );
+        state = state.copyWith(error: failure.message);
         return false;
       },
-      (_) {
-        // Reload invoice detail
-        if (state.selectedInvoice?.id == invoiceId) {
-          loadInvoiceById(invoiceId);
-        }
-        // Reload list
-        if (businessId != null) {
-          loadAllInvoices(businessId: businessId);
-        }
+      (updated) {
+        state = state.copyWith(selectedInvoice: updated);
+        if (businessId != null) loadAllInvoices(businessId: businessId);
         return true;
       },
     );
   }
 
-  /// Clear error
-  void clearError() {
-    state = state.copyWith(clearError: true);
+  void clearError() => state = state.copyWith(clearError: true);
+  void clearSelectedInvoice() => state = state.copyWith(clearSelected: true);
+
+  List<Invoice> getInvoicesByStatus(String status) =>
+      state.invoices.where((invoice) => invoice.status == status).toList();
+
+  List<Invoice> get pendingInvoices => getInvoicesByStatus('UNPAID');
+  List<Invoice> get paidInvoices => getInvoicesByStatus('PAID');
+  List<Invoice> get partiallyPaidInvoices => getInvoicesByStatus('PARTIAL');
+  List<Invoice> get overdueInvoices {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    return state.invoices.where((invoice) =>
+      invoice.dueDate != null && invoice.status != 'PAID' && invoice.dueDate! < now
+    ).toList();
   }
 
-  /// Clear selected invoice
-  void clearSelectedInvoice() {
-    state = state.copyWith(clearSelected: true);
-  }
+  double get totalAmount =>
+      state.invoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
 
-  /// Filter invoices by status
-  List<Invoice> getInvoicesByStatus(String status) {
-    return state.invoices
-        .where((invoice) => invoice.paymentStatus == status)
-        .toList();
-  }
+  double get totalPaidAmount =>
+      state.invoices.fold(0.0, (sum, invoice) => sum + invoice.paidAmount);
 
-  /// Get pending invoices
-  List<Invoice> get pendingInvoices =>
-      getInvoicesByStatus('PENDING');
-
-  /// Get paid invoices
-  List<Invoice> get paidInvoices =>
-      getInvoicesByStatus('PAID');
-
-  /// Get partially paid invoices
-  List<Invoice> get partiallyPaidInvoices =>
-      getInvoicesByStatus('PARTIAL');
-
-  /// Get overdue invoices
-  List<Invoice> get overdueInvoices =>
-      getInvoicesByStatus('OVERDUE');
-
-  /// Calculate total amount for all invoices
-  double get totalAmount {
-    return state.invoices.fold(
-      0.0,
-      (sum, invoice) => sum + invoice.totalAmount,
-    );
-  }
-
-  /// Calculate total paid amount
-  double get totalPaidAmount {
-    return paidInvoices.fold(
-      0.0,
-      (sum, invoice) => sum + invoice.totalAmount,
-    );
-  }
-
-  /// Calculate total pending amount
-  double get totalPendingAmount {
-    return pendingInvoices.fold(
-      0.0,
-      (sum, invoice) => sum + invoice.totalAmount,
-    );
-  }
+  double get totalPendingAmount =>
+      state.invoices.fold(0.0, (sum, invoice) => sum + invoice.balanceAmount);
 }
 
-// Provider instance (to be configured with dependency injection)
 final invoiceProvider = StateNotifierProvider<InvoiceNotifier, InvoiceState>((ref) {
-  // This will be properly injected from DI container
-  // For now, throw an error to indicate it needs to be overridden
-  throw UnimplementedError('invoiceProvider must be overridden with proper dependencies');
+  return InvoiceNotifier(ref.read(invoiceRepositoryProvider));
 });
