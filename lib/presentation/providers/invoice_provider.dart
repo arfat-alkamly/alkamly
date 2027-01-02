@@ -96,14 +96,17 @@ class InvoiceNotifier extends StateNotifier<InvoiceState> {
       invoiceId: invoice.id!,
       paidAmount: invoice.paidAmount,
     );
-    final result = await paymentResult.fold(
-      (failure) async => Left(failure),
-      (_) => _repository.updateInvoiceStatus(
-        invoiceId: invoice.id!,
-        status: invoice.status,
-      ),
+    final paymentFailure = paymentResult.fold((failure) => failure, (_) => null);
+    if (paymentFailure != null) {
+      state = state.copyWith(isLoading: false, error: paymentFailure.message);
+      return false;
+    }
+
+    final statusResult = await _repository.updateInvoiceStatus(
+      invoiceId: invoice.id!,
+      status: invoice.status,
     );
-    return result.fold(
+    return statusResult.fold(
       (failure) {
         state = state.copyWith(isLoading: false, error: failure.message);
         return false;
@@ -143,19 +146,23 @@ class InvoiceNotifier extends StateNotifier<InvoiceState> {
     }
     final current = state.selectedInvoice;
     if (current == null) return false;
+
     final paidAmount = paymentStatus == 'PAID' ? current.totalAmount : current.paidAmount;
     final paymentResult = await _repository.updateInvoicePayment(
       invoiceId: invoiceId,
       paidAmount: paidAmount,
     );
-    final result = await paymentResult.fold(
-      (failure) async => Left(failure),
-      (_) => _repository.updateInvoiceStatus(
-        invoiceId: invoiceId,
-        status: paymentStatus == 'PENDING' ? 'UNPAID' : paymentStatus,
-      ),
+    final paymentFailure = paymentResult.fold((failure) => failure, (_) => null);
+    if (paymentFailure != null) {
+      state = state.copyWith(error: paymentFailure.message);
+      return false;
+    }
+
+    final statusResult = await _repository.updateInvoiceStatus(
+      invoiceId: invoiceId,
+      status: paymentStatus == 'PENDING' ? 'UNPAID' : paymentStatus,
     );
-    return result.fold(
+    return statusResult.fold(
       (failure) {
         state = state.copyWith(error: failure.message);
         return false;
