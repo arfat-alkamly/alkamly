@@ -237,7 +237,7 @@ class DataExporter {
         'Customer': invoice.customerId.toString(),
         'Total': invoice.totalAmount.toString(),
         'Paid': invoice.paidAmount.toString(),
-        'Status': invoice.paymentStatus,
+        'Status': invoice.status,
         'Created': _formatTimestamp(invoice.createdAt),
       });
     }
@@ -283,7 +283,7 @@ class DataExporter {
         'Category': expense.category,
         'Amount': expense.amount.toString(),
         'Description': expense.description ?? '',
-        'PaymentMethod': expense.paymentMethod ?? '',
+        'PaymentMethod': expense.paymentMode ?? '',
         'Created': _formatTimestamp(expense.createdAt),
       });
     }
