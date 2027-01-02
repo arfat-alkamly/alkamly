@@ -291,7 +291,8 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     }
 
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final isOverdue = _invoice!.status != 'PAID' && _invoice!.dueDate < now;
+    final isOverdue = _invoice!.status != 'PAID' &&
+        _invoice!.dueDate != null && _invoice!.dueDate! < now;
 
     return Scaffold(
       appBar: AppBar(
