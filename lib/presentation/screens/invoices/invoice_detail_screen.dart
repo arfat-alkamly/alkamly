@@ -194,7 +194,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         discountAmount: _invoice!.discountAmount,
         totalAmount: _invoice!.totalAmount,
         paidAmount: newPaidAmount,
-        paymentStatus: newStatus,
+        status: newStatus,
         notes: _invoice!.notes,
         createdAt: _invoice!.createdAt,
         updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
